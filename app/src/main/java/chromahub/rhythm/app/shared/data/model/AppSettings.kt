@@ -3649,6 +3649,11 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _songsPlayed.value = count
     }
 
+    fun setUniqueArtists(count: Int) {
+        prefs.edit { putInt(KEY_UNIQUE_ARTISTS, count) }
+        _uniqueArtists.value = count
+    }
+
     fun setGenrePreferences(preferences: Map<String, Int>) {
         val json = Gson().toJson(preferences)
         prefs.edit { putString(KEY_GENRE_PREFERENCES, json) }
