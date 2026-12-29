@@ -74,45 +74,4 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            set -e
-            echo "=== APKs produced ==="
-            find app/build/outputs -name '*.apk' -print || true
-            APK=$(find app/build/outputs -name '*perf*.apk' -print | head -n 1)
-            if [ -z "$APK" ]; then APK=$(find app/build/outputs -name '*.apk' -print | head -n 1); fi
-            echo "APK: $APK"
-            if [ -z "$APK" ]; then echo "no APK built"; exit 1; fi
-            echo "SIZE_BYTES=$(stat -c%s "$APK")"
-
-            adb install -r "$APK"
-            adb shell mkdir -p /sdcard/Music
-            adb push /tmp/music/. /sdcard/Music/ >/dev/null
-            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music >/dev/null || true
-            adb shell cmd media_session dispatch play >/dev/null 2>&1 || true
-            sleep 5
-
-            echo "=== COLD START (perf build, am start -W) ==="
-            adb shell am force-stop chromahub.rhythm.app.debug
-            adb shell am start -W -n chromahub.rhythm.app.debug/chromahub.rhythm.app.activities.MainActivity || true
-            for i in 1 2 3 4 5; do
-              adb shell am force-stop chromahub.rhythm.app.debug
-              sleep 2
-              adb shell am start -W -n chromahub.rhythm.app.debug/chromahub.rhythm.app.activities.MainActivity | grep -E "TotalTime|WaitTime" || true
-            done
-
-            echo "=== MEMORY after startup (dumpsys meminfo) ==="
-            adb shell dumpsys meminfo chromahub.rhythm.app.debug | grep -E "TOTAL|Java Heap|Native Heap" || true
-
-            echo "=== JANK while scrolling the library (dumpsys gfxinfo) ==="
-            adb shell dumpsys gfxinfo chromahub.rhythm.app.debug reset || true
-            for i in $(seq 1 6); do
-              adb shell input swipe 540 1600 540 400 250
-              sleep 1
-            done
-            adb shell dumpsys gfxinfo chromahub.rhythm.app.debug | grep -E "Total frames|Janky frames|50th|90th|95th|99th" || true
-
-            echo "=== LIBRARY SCAN TIME (fresh scan over 20 files) ==="
-            adb shell pm clear chromahub.rhythm.app.debug || true
-            adb shell am start -W -n chromahub.rhythm.app.debug/chromahub.rhythm.app.activities.MainActivity || true
-            sleep 20
-            adb logcat -d | grep -iE "Starting library refresh|refreshMusicData|library refresh|scan complete" | tail -20 || true
+          script: bash .github/measure-on-emulator.sh
