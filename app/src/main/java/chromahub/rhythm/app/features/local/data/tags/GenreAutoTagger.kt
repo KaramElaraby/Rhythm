@@ -46,6 +46,9 @@ class GenreAutoTagger(
         val written: Int get() = genres + lyrics + art
     }
 
+    /** True when the folder grant is still valid, so a pass has somewhere to write. */
+    fun hasWritableTree(): Boolean = tagWriter.hasWritableTree()
+
     /** Reading the library is not the same as being allowed to open each track. */
     private fun hasMusicReadAccess(): Boolean {
         val permission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
