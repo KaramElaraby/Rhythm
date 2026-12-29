@@ -10508,7 +10508,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun startGenreAutoTagPass() {
         if (!appSettings.autoFillEnabled.value) return
         // The pass runs in a worker, not in this view model, so closing the app does not stop it.
-        chromahub.rhythm.app.infrastructure.worker.AutoFillWorker.enqueue(getApplication())
+        chromahub.rhythm.app.infrastructure.worker.AutoFillWorker.enqueue(getApplication<Application>())
     }
 
     fun undoGenreTagChanges() {
