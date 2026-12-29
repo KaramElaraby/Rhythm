@@ -68,7 +68,7 @@ class GenreAutoTagger(
             return@withContext PassResult(0, 0, 0, 0, 0, "no folder write grant")
         }
         if (!hasMusicReadAccess()) {
-            return@withContext PassResult(0, 0, 0, 0, 0, "needs music access (allow it in Android settings)")
+            return@withContext PassResult(0, 0, 0, 0, 0, "needs music access - allow it for MusiK in Android settings")
         }
 
         val journal = appSettings.genreTagJournal()

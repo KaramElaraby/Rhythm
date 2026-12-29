@@ -222,6 +222,23 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
     var showFoldersBottomSheet by remember { mutableStateOf(false) }
     var showDurationBottomSheet by remember { mutableStateOf(false) }
 
+    // Music access: the pass cannot open a track without it, so ask for it up front.
+    fun hasAudioAccessNow(): Boolean {
+        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            android.Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            android.Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        return context.checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+    var hasAudioAccess by remember { mutableStateOf(hasAudioAccessNow()) }
+    val audioPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasAudioAccess = granted
+        if (granted) musicViewModel.setAutoFillEnabled(true)
+    }
+
     // File picker launcher for folder selection
     val folderPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -388,6 +405,8 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
                     MaterialSymbolIcon("sell"),
                     "Fill in missing details",
                     when {
+                        !hasAudioAccess ->
+                            "Needs music access to read and write your files - tap the switch to allow"
                         !appSettings.hasMusicTreeWriteGrant() ->
                             "Needs the folder write permission from setup"
                         genreTagProgress != null -> {
@@ -400,7 +419,16 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
                     toggleState = autoFillEnabled,
                     onToggleChange = { enabled ->
                         HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                        if (enabled && !appSettings.hasMusicTreeWriteGrant()) {
+                        if (enabled && !hasAudioAccessNow()) {
+                            // Without music access the pass cannot open a single track.
+                            audioPermissionLauncher.launch(
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    android.Manifest.permission.READ_MEDIA_AUDIO
+                                } else {
+                                    android.Manifest.permission.READ_EXTERNAL_STORAGE
+                                }
+                            )
+                        } else if (enabled && !appSettings.hasMusicTreeWriteGrant()) {
                             // Without the folder write grant a pass can only do nothing, so ask for
                             // the folder instead of flipping a switch that goes nowhere.
                             folderPickerLauncher.launch(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE))
