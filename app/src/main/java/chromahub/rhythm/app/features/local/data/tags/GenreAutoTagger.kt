@@ -46,6 +46,16 @@ class GenreAutoTagger(
         val written: Int get() = genres + lyrics + art
     }
 
+    /** Reading the library is not the same as being allowed to open each track. */
+    private fun hasMusicReadAccess(): Boolean {
+        val permission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            android.Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            android.Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        return appContext.checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
     /** One bounded pass over the library. [onProgress] gets (processed, total) for this pass. */
     suspend fun runPass(
         songs: List<Song>,
@@ -56,6 +66,9 @@ class GenreAutoTagger(
         }
         if (!appSettings.hasMusicTreeWriteGrant()) {
             return@withContext PassResult(0, 0, 0, 0, 0, "no folder write grant")
+        }
+        if (!hasMusicReadAccess()) {
+            return@withContext PassResult(0, 0, 0, 0, 0, "needs music access (allow it in Android settings)")
         }
 
         val journal = appSettings.genreTagJournal()
@@ -93,12 +106,12 @@ class GenreAutoTagger(
                     if (genre.isNullOrBlank()) {
                         skipped += 1
                     } else {
-                        when (val result = tagWriter.writeGenre(song.uri, genre)) {
+                        when (val result = tagWriter.writeGenre(song.uri, genre, song.path)) {
                             is SafGenreTagWriter.Result.Written -> {
                                 genres += 1
                                 appSettings.appendGenreTagJournal(
                                     uri = song.uri.toString(),
-                                    displayPath = tagWriter.displayPath(song.uri),
+                                    displayPath = song.path ?: tagWriter.displayPath(song.uri),
                                     title = song.title,
                                     artist = song.artist,
                                     genre = result.genre,
@@ -133,13 +146,13 @@ class GenreAutoTagger(
                         // Embedded, always. The app reads embedded lyrics through its own tag
                         // readers, while a .lrc written through the folder grant cannot be read back
                         // by path on Android 11+, so the sidecar would be invisible in the player.
-                        val result = tagWriter.writeLyricsTag(song.uri, found.text)
+                        val result = tagWriter.writeLyricsTag(song.uri, found.text, song.path)
                         when (result) {
                             is SafGenreTagWriter.Result.Written -> {
                                 lyrics += 1
                                 appSettings.appendGenreTagJournal(
                                     uri = song.uri.toString(),
-                                    displayPath = tagWriter.displayPath(song.uri),
+                                    displayPath = song.path ?: tagWriter.displayPath(song.uri),
                                     title = song.title,
                                     artist = song.artist,
                                     genre = "",
@@ -171,12 +184,12 @@ class GenreAutoTagger(
                     if (bytes == null) {
                         skipped += 1
                     } else {
-                        when (val result = tagWriter.writeArt(song.uri, bytes)) {
+                        when (val result = tagWriter.writeArt(song.uri, bytes, song.path)) {
                             is SafGenreTagWriter.Result.Written -> {
                                 art += 1
                                 appSettings.appendGenreTagJournal(
                                     uri = song.uri.toString(),
-                                    displayPath = tagWriter.displayPath(song.uri),
+                                    displayPath = song.path ?: tagWriter.displayPath(song.uri),
                                     title = song.title,
                                     artist = song.artist,
                                     genre = "",
@@ -211,9 +224,9 @@ class GenreAutoTagger(
                 val uri = runCatching { android.net.Uri.parse(entry.uri) }.getOrNull()
                 if (uri != null) {
                     val result = when (entry.kind) {
-                        AutoFillKinds.ART -> tagWriter.clearArt(uri)
-                        AutoFillKinds.LYRICS -> tagWriter.clearLyricsTag(uri)
-                        else -> tagWriter.clearGenre(uri, entry.genre)
+                        AutoFillKinds.ART -> tagWriter.clearArt(uri, entry.displayPath)
+                        AutoFillKinds.LYRICS -> tagWriter.clearLyricsTag(uri, entry.displayPath)
+                        else -> tagWriter.clearGenre(uri, entry.genre, entry.displayPath)
                     }
                     if (result is SafGenreTagWriter.Result.Written) {
                         undone += 1

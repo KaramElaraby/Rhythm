@@ -74,6 +74,44 @@ class SafGenreTagWriter(private val context: Context) {
         return extension in WRITABLE_EXTENSIONS
     }
 
+
+    /**
+     * Opens the track for reading. A MediaStore uri can be refused even when the app can see the
+     * library ("has no access to content://media/..."), so this falls back to the same document
+     * reached through the folder grant the user gave us.
+     */
+    private fun openRead(uri: Uri, pathHint: String?): java.io.InputStream? {
+        runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()?.let { return it }
+        val documentUri = documentUriFor(pathHint) ?: return null
+        return runCatching { context.contentResolver.openInputStream(documentUri) }.getOrNull()
+    }
+
+    /** Opens the track for writing, with the same fallback as [openRead]. */
+    private fun openWrite(uri: Uri, pathHint: String?): java.io.OutputStream? {
+        runCatching { context.contentResolver.openOutputStream(uri, "rwt") }.getOrNull()?.let { return it }
+        val documentUri = documentUriFor(pathHint) ?: return null
+        return runCatching { context.contentResolver.openOutputStream(documentUri, "wt") }.getOrNull()
+    }
+
+    /** The same file, as a document inside the folder grant. */
+    private fun documentUriFor(pathHint: String?): Uri? {
+        if (pathHint.isNullOrBlank()) return null
+        val treeUri = runCatching {
+            chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(context).musicTreeUri.value
+        }.getOrNull()?.let { Uri.parse(it) } ?: return null
+        val treeDocumentId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull() ?: return null
+        val volume = treeDocumentId.substringBefore(':', "primary")
+        val marker = when {
+            pathHint.startsWith("/storage/emulated/0/") -> "/storage/emulated/0/"
+            else -> Regex("^/storage/[^/]+/").find(pathHint)?.value ?: return null
+        }
+        val relative = pathHint.removePrefix(marker)
+        if (relative == pathHint) return null
+        return runCatching {
+            DocumentsContract.buildDocumentUriUsingTree(treeUri, "$volume:$relative")
+        }.getOrNull()
+    }
+
     /**
      * The extension the temp copy must carry. jaudiotagger picks its reader from the file name, so a
      * copy called "something.tmp" cannot be read at all: "No Reader associated with this extension:tmp".
@@ -102,7 +140,7 @@ class SafGenreTagWriter(private val context: Context) {
         if (!supports(uri, pathHint)) return false
         val tempFile = File(context.cacheDir, "$prefix-${System.currentTimeMillis()}.${extensionFor(uri, pathHint)}")
         return try {
-            context.contentResolver.openInputStream(uri)?.use { input ->
+            openRead(uri, pathHint)?.use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
             } ?: return false
             check(AudioFileIO.read(tempFile))
@@ -118,14 +156,13 @@ class SafGenreTagWriter(private val context: Context) {
      * Writes [genre] as the file's genre. Refuses to write when the file already has one, so a
      * genre the user (or another tagger) set is never replaced.
      */
-    fun writeGenre(uri: Uri, genre: String): Result {
-        if (!supports(uri)) {
+    fun writeGenre(uri: Uri, genre: String, pathHint: String? = null): Result {
+        if (!supports(uri, pathHint)) {
             return Result.Skipped("unsupported format")
         }
-        val resolver = context.contentResolver
-        val tempFile = File(context.cacheDir, "genre-tag-${System.currentTimeMillis()}.${extensionFor(uri)}")
+        val tempFile = File(context.cacheDir, "genre-tag-${System.currentTimeMillis()}.${extensionFor(uri, pathHint)}")
         return try {
-            resolver.openInputStream(uri)?.use { input ->
+            openRead(uri, pathHint)?.use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
             } ?: return Result.Failed("could not open the file")
 
@@ -150,7 +187,7 @@ class SafGenreTagWriter(private val context: Context) {
                 return Result.Failed("tag did not verify after writing")
             }
 
-            resolver.openOutputStream(uri, "rwt")?.use { output ->
+            openWrite(uri, pathHint)?.use { output ->
                 tempFile.inputStream().use { input -> input.copyTo(output) }
             } ?: return Result.Failed("could not open the file for writing")
 
@@ -167,12 +204,11 @@ class SafGenreTagWriter(private val context: Context) {
      * Clears the genre the app wrote. Used by undo: only removes the tag when it still holds the
      * value the app wrote, so a genre the user set afterwards survives.
      */
-    fun clearGenre(uri: Uri, expectedGenre: String): Result {
-        if (!supports(uri)) return Result.Skipped("unsupported format")
-        val resolver = context.contentResolver
-        val tempFile = File(context.cacheDir, "genre-undo-${System.currentTimeMillis()}.${extensionFor(uri)}")
+    fun clearGenre(uri: Uri, expectedGenre: String, pathHint: String? = null): Result {
+        if (!supports(uri, pathHint)) return Result.Skipped("unsupported format")
+        val tempFile = File(context.cacheDir, "genre-undo-${System.currentTimeMillis()}.${extensionFor(uri, pathHint)}")
         return try {
-            resolver.openInputStream(uri)?.use { input ->
+            openRead(uri, pathHint)?.use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
             } ?: return Result.Failed("could not open the file")
 
@@ -190,7 +226,7 @@ class SafGenreTagWriter(private val context: Context) {
                 .getOrNull().orEmpty().trim()
             if (verify.isNotEmpty()) return Result.Failed("genre did not clear")
 
-            resolver.openOutputStream(uri, "rwt")?.use { output ->
+            openWrite(uri, pathHint)?.use { output ->
                 tempFile.inputStream().use { input -> input.copyTo(output) }
             } ?: return Result.Failed("could not open the file for writing")
 
@@ -211,14 +247,14 @@ class SafGenreTagWriter(private val context: Context) {
     private fun rewrite(
         uri: Uri,
         prefix: String,
+        pathHint: String? = null,
         apply: (org.jaudiotagger.audio.AudioFile) -> Unit,
         verify: (org.jaudiotagger.audio.AudioFile) -> Boolean
     ): Result {
-        if (!supports(uri)) return Result.Skipped("unsupported format")
-        val resolver = context.contentResolver
-        val tempFile = File(context.cacheDir, "$prefix-${System.currentTimeMillis()}.${extensionFor(uri)}")
+        if (!supports(uri, pathHint)) return Result.Skipped("unsupported format")
+        val tempFile = File(context.cacheDir, "$prefix-${System.currentTimeMillis()}.${extensionFor(uri, pathHint)}")
         return try {
-            resolver.openInputStream(uri)?.use { input ->
+            openRead(uri, pathHint)?.use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
             } ?: return Result.Failed("could not open the file")
 
@@ -229,7 +265,7 @@ class SafGenreTagWriter(private val context: Context) {
             val verified = runCatching { verify(AudioFileIO.read(tempFile)) }.getOrDefault(false)
             if (!verified) return Result.Failed("change did not verify after writing")
 
-            resolver.openOutputStream(uri, "rwt")?.use { output ->
+            openWrite(uri, pathHint)?.use { output ->
                 tempFile.inputStream().use { input -> input.copyTo(output) }
             } ?: return Result.Failed("could not open the file for writing")
 
@@ -243,7 +279,7 @@ class SafGenreTagWriter(private val context: Context) {
     }
 
     /** Embeds cover art, refusing when the file already has a picture. */
-    fun writeArt(uri: Uri, imageBytes: ByteArray): Result {
+    fun writeArt(uri: Uri, imageBytes: ByteArray, pathHint: String? = null): Result {
         if (imageBytes.size < 1024) return Result.Skipped("art too small")
         val imageFile = File(context.cacheDir, "art-${System.currentTimeMillis()}.jpg")
         return try {
@@ -251,6 +287,7 @@ class SafGenreTagWriter(private val context: Context) {
             rewrite(
                 uri = uri,
                 prefix = "art-tag",
+                pathHint = pathHint,
                 apply = { audioFile ->
                     val tag = audioFile.tagOrCreateAndSetDefault
                     val artwork = ArtworkFactory.createArtworkFromFile(imageFile)
@@ -270,11 +307,12 @@ class SafGenreTagWriter(private val context: Context) {
     }
 
     /** Embeds plain lyrics, refusing when the file already has some. */
-    fun writeLyricsTag(uri: Uri, lyrics: String): Result {
+    fun writeLyricsTag(uri: Uri, lyrics: String, pathHint: String? = null): Result {
         if (lyrics.isBlank()) return Result.Skipped("no lyrics")
         return rewrite(
             uri = uri,
             prefix = "lyrics-tag",
+            pathHint = pathHint,
             apply = { audioFile ->
                 val tag = audioFile.tagOrCreateAndSetDefault
                 tag.setField(FieldKey.LYRICS, lyrics)
@@ -322,17 +360,19 @@ class SafGenreTagWriter(private val context: Context) {
     }
 
     /** Removes cover art the app wrote, and only when the file still has art. */
-    fun clearArt(uri: Uri): Result = rewrite(
+    fun clearArt(uri: Uri, pathHint: String? = null): Result = rewrite(
         uri = uri,
         prefix = "art-undo",
+        pathHint = pathHint,
         apply = { audioFile -> audioFile.tagOrCreateAndSetDefault.deleteArtworkField() },
         verify = { audioFile -> audioFile.tag?.firstArtwork == null }
     )
 
     /** Removes lyrics the app wrote from the tag. */
-    fun clearLyricsTag(uri: Uri): Result = rewrite(
+    fun clearLyricsTag(uri: Uri, pathHint: String? = null): Result = rewrite(
         uri = uri,
         prefix = "lyrics-undo",
+        pathHint = pathHint,
         apply = { audioFile -> audioFile.tagOrCreateAndSetDefault.deleteField(FieldKey.LYRICS) },
         verify = { audioFile -> audioFile.tag?.getFirst(FieldKey.LYRICS).isNullOrBlank() }
     )
