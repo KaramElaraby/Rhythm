@@ -277,8 +277,6 @@ object TourPlanBuilder {
                     add(OnboardingStep.LIBRARY_SETUP, TourAct.FIT, StepVariant.FULL, "full tour")
                 }
                 add(OnboardingStep.WIDGETS, TourAct.OPTIONAL, StepVariant.FULL, "full tour")
-                add(OnboardingStep.INTEGRATIONS, TourAct.OPTIONAL, StepVariant.FULL, "full tour")
-                add(OnboardingStep.UPDATER, TourAct.OPTIONAL, StepVariant.FULL, "full tour")
                 if (signals.isLocal) {
                     add(
                         OnboardingStep.BACKUP_RESTORE,
