@@ -46,6 +46,15 @@ class GenreAutoTagger(
         val written: Int get() = genres + lyrics + art
     }
 
+    /** Drops the app's cached lyrics for a track, so the player re-reads the tag it just got. */
+    private fun dropCachedLyrics(artist: String, title: String) {
+        runCatching {
+            val fileName = "${artist}_${title}.json".replace(Regex("[^a-zA-Z0-9._-]"), "_")
+            val file = java.io.File(java.io.File(appContext.filesDir, "lyrics"), fileName)
+            if (file.exists()) file.delete()
+        }
+    }
+
     /** True when the folder grant is still valid, so a pass has somewhere to write. */
     fun hasWritableTree(): Boolean = tagWriter.hasWritableTree()
 
@@ -156,6 +165,7 @@ class GenreAutoTagger(
                         when (result) {
                             is SafGenreTagWriter.Result.Written -> {
                                 lyrics += 1
+                                dropCachedLyrics(song.artist, song.title)
                                 appSettings.appendGenreTagJournal(
                                     uri = song.uri.toString(),
                                     displayPath = song.path ?: tagWriter.displayPath(song.uri),

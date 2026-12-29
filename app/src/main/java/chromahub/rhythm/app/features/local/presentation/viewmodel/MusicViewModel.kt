@@ -1251,6 +1251,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     init {
         Log.d(TAG, "Initializing MusicViewModel")
         startLibrarySetupCompletionMonitor()
+        watchAutoFillReport()
         
         // Single coroutine for main initialization to ensure proper ordering
         viewModelScope.launch {
@@ -10503,6 +10504,23 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun setAutoFillEnabled(enabled: Boolean) {
         appSettings.setAutoFillEnabled(enabled)
         if (enabled) startGenreAutoTagPass()
+    }
+
+    /**
+     * The pass runs outside this view model, so when it reports a result, drop the cached lyrics
+     * and re-read the current song's, otherwise the player keeps showing the old empty state.
+     */
+    private fun watchAutoFillReport() {
+        viewModelScope.launch {
+            appSettings.autoFillReport.collect { report ->
+                if (report == null) return@collect
+                runCatching { repository.clearLyricsCache() }
+                val song = _currentSong.value ?: return@collect
+                runCatching {
+                    repository.clearLyricsCacheForSong(song.artist, song.title, song.id)
+                }
+            }
+        }
     }
 
     fun startGenreAutoTagPass() {
