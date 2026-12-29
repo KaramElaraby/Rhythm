@@ -725,7 +725,7 @@
     <string name="playlist_queue_not_empty">Queue Not Empty</string>
 <string name="licenses_title">Open Source Licenses</string>
     <string name="licenses_desc">Built with amazing open source projects</string>
-    <string name="licenses_attribution">This app is licensed under GPL. Libraries are licensed under Apache or compatible licenses</string>
+    <string name="licenses_attribution">This app is a modified fork of Rhythm by Anjishnu Nandi (cromaguy), used and redistributed under GPL-3.0. Libraries are licensed under Apache or compatible licenses</string>
 <string name="library_tab_order_title">Library Tab Order</string>
     <string name="library_tab_order_desc">Reorder and toggle visibility</string>
 <string name="playback_lyrics_priority_desc">Lyrics sources, behavior, and display options</string>
