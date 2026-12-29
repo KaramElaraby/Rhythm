@@ -1455,6 +1455,8 @@ fun EnhancedWelcomeContent(
                     )
                 }
 
+            }
+
         }
     }
 }
