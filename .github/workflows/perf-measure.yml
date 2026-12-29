@@ -34,6 +34,13 @@ jobs:
           echo "label=${{ matrix.label }}"
           git rev-parse HEAD
 
+      # The measurement script lives on main; the older commit being measured does
+      # not have it, so fetch the current commit's copy alongside it.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: ci
+
       - uses: actions/setup-java@v6
         with:
           java-version: '21'
@@ -74,4 +81,4 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/measure-on-emulator.sh
+          script: bash ci/.github/measure-on-emulator.sh
