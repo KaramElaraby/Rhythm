@@ -63,6 +63,13 @@ enum class ExpressiveMaterialShape(
  * Category for grouping shapes in the UI
  */
 enum class ShapeCategory(val displayName: String) {
+    BASIC("Basic Shapes"),
+    ORGANIC("Organic & Nature"),
+    PLAYFUL("Playful & Expressive"),
+    COOKIE("Cookie Shapes"),
+    WHIMSICAL("Whimsical & Fun"),
+    SPECIAL("Special Shapes"),
+    PIXEL("Pixel Art")
 }
 
 /**
@@ -72,6 +79,14 @@ enum class ShapeTarget(
     val displayName: String,
     val description: String
 ) {
+    ALBUM_ART("Album Artwork", "Shape for album artwork on player screen"),
+    FAB("Floating Action Button", "Shape for FAB buttons"),
+    CARDS("Cards", "Shape for cards and containers"),
+    BUTTONS("Buttons", "Shape for buttons"),
+    CHIPS("Chips", "Shape for chips and tags"),
+    PLAYER_CONTROLS("Player Controls", "Shape for player control buttons"),
+    MINI_PLAYER("Mini Player", "Shape for mini player artwork"),
+    NAVIGATION_INDICATOR("Navigation Indicator", "Shape for nav bar indicator")
 }
 
 /**
@@ -186,6 +201,7 @@ object ExpressiveShapePresets {
         ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.DIAMOND
     )
     
+    // Playful preset - for fun, casual music apps
     val Playful = mapOf(
         ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.OVAL,
         ShapeTarget.FAB to ExpressiveMaterialShape.TRIANGLE,
@@ -197,6 +213,7 @@ object ExpressiveShapePresets {
         ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.OVAL
     )
     
+    // Organic preset - nature-inspired
     val Organic = mapOf(
         ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.OVAL,
         ShapeTarget.FAB to ExpressiveMaterialShape.OVAL,
@@ -220,6 +237,7 @@ object ExpressiveShapePresets {
         ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.DIAMOND
     )
     
+    // Retro/Pixel preset - nostalgic gaming feel
     val Retro = mapOf(
         ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.PENTAGON,
         ShapeTarget.FAB to ExpressiveMaterialShape.PENTAGON,
@@ -236,4 +254,12 @@ object ExpressiveShapePresets {
  * Preset identifiers for saving/loading
  */
 enum class ShapePreset(val displayName: String, val description: String) {
+    DEFAULT("Default", "Gentle expressive shapes for all ages"),
+    FRIENDLY("Friendly", "Warm and approachable shapes"),
+    MODERN("Modern", "Contemporary expressive design"),
+    PLAYFUL("Playful", "Fun and expressive shapes"),
+    ORGANIC("Organic", "Nature-inspired shapes"),
+    GEOMETRIC("Geometric", "Clean and modern shapes"),
+    RETRO("Retro", "Pixelated nostalgic shapes"),
+    CUSTOM("Custom", "Your personalized shape selection")
 }
