@@ -26,7 +26,7 @@ class GenreAutoTagger(
 ) {
     companion object {
         private const val TAG = "GenreAutoTagger"
-        private const val MAX_PER_PASS = 60
+        private const val MAX_PER_PASS = 300
     }
 
     private val lookupClient = GenreLookupClient(context)
