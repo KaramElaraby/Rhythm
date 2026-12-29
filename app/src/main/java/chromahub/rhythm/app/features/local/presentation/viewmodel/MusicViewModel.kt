@@ -9278,10 +9278,19 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         _queueOperationError.value = null
 
         if (_isShuffleEnabled.value) {
-            val errorMsg = "Cannot move queue item while shuffle is enabled"
-            Log.w(TAG, errorMsg)
-            _queueOperationError.value = errorMsg
-            return
+            // Reordering while shuffle is on stops shuffle and keeps the order the user sets.
+            // Re-baseline the "original" order first, so stopping shuffle does not snap the
+            // list back under their finger; then the move below applies to what they see.
+            queueStateHolder.saveOriginalQueueState(
+                _currentQueue.value.songs,
+                queueStateHolder.currentQueueSourceName.value
+            )
+            mediaController?.shuffleModeEnabled = false
+            _isShuffleEnabled.value = false
+            if (shuffleModePersistence.value) {
+                appSettings.setSavedShuffleState(false)
+            }
+            Log.d(TAG, "Queue reorder disabled shuffle; current order kept")
         }
         
         val currentQueue = _currentQueue.value

@@ -575,7 +575,9 @@ fun QueueBottomSheet(
                                     )
                                 } else {
                                     val songRow = (row as QueueListRow.Song).row
-                                    val canReorder = !isShuffleEnabled && !songRow.isPlayed
+                                    // Dragging is allowed even while shuffle is on; the move
+                                    // itself stops shuffle and keeps the order the user sets.
+                                    val canReorder = !songRow.isPlayed
 
                                     ReorderableItem(
                                         state = reorderableState,
@@ -615,7 +617,7 @@ fun QueueBottomSheet(
                                         QueueListRowContent(
                                             row = row,
                                             isDragging = isDragging,
-                                            reorderSupported = !isShuffleEnabled,
+                                            reorderSupported = true,
                                             endPadding = rowEndPadding,
                                             isRemoving = { key -> removingQueueKeys[key] == true },
                                             enableSwipeToRemove = gestureQueueSwipeToRemove,
