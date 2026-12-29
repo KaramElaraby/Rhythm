@@ -6482,8 +6482,11 @@ fun EnhancedMediaScanContent(
         if (result.resultCode == Activity.RESULT_OK) {
             result.data?.data?.let { uri ->
                 try {
-                    val takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    // Read and write: the same pick covers scanning and writing tags back.
+                    val takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                     context.contentResolver.takePersistableUriPermission(uri, takeFlags)
+                    appSettings.setMusicTreeUri(uri.toString())
                 } catch (e: Exception) {
                     Log.w("OnboardingMediaScan", "Failed to take persistable URI permission", e)
                 }

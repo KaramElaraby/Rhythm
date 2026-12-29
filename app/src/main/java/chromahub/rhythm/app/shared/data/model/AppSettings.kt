@@ -450,6 +450,7 @@ class AppSettings private constructor(context: Context) {
         
         // Whitelisted Folders
         private const val KEY_WHITELISTED_FOLDERS = "whitelisted_folders"
+        private const val KEY_MUSIC_TREE_URI = "music_tree_uri"
 
         // Pinned Folders (Explorer)
         private const val KEY_PINNED_FOLDERS = "pinned_folders"
@@ -2321,6 +2322,18 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         }
     )
     val whitelistedFolders: StateFlow<List<String>> = _whitelistedFolders.asStateFlow()
+
+    /**
+     * The SAF tree the user granted for their music folder. Scanning uses the resolved
+     * paths, but writing tags back into files needs this persisted tree grant.
+     */
+    private val _musicTreeUri = MutableStateFlow(prefs.getString(KEY_MUSIC_TREE_URI, null))
+    val musicTreeUri: StateFlow<String?> = _musicTreeUri.asStateFlow()
+    fun setMusicTreeUri(uri: String?) {
+        prefs.edit { putString(KEY_MUSIC_TREE_URI, uri) }
+        _musicTreeUri.value = uri
+    }
+    fun hasMusicTreeWriteGrant(): Boolean = !_musicTreeUri.value.isNullOrBlank()
 
     // Pinned Folders (Explorer)
     private val _pinnedFolders = MutableStateFlow<List<String>>(
