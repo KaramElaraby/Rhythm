@@ -80,7 +80,7 @@ class MultiScrobblerManager private constructor(context: Context) {
                 put("track_name", track)
                 if (!album.isNullOrBlank()) put("release_name", album)
                 put("additional_info", JSONObject().apply {
-                    put("media_player", "Rhythm")
+                    put("media_player", "MusiK")
                     put("submission_client", "Rhythm Android")
                     put("submission_client_version", BuildConfig.VERSION_NAME)
                 })

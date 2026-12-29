@@ -8068,7 +8068,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                             val totalSongs = dedupedPlaylists.sumOf { it.songs.size }
                             Log.d(TAG, "Batch import from Rhythm backup: $playlistCount playlists, $totalSongs songs")
 
-                            val message = "Successfully imported $playlistCount playlist(s) with $totalSongs song(s) from Rhythm backup."
+                            val message = "Successfully imported $playlistCount playlist(s) with $totalSongs song(s) from a MusiK backup."
                             onResult(Result.success(message))
                             showOperationResultNotification(
                                 notificationId = PLAYLIST_IMPORT_NOTIFICATION_ID,

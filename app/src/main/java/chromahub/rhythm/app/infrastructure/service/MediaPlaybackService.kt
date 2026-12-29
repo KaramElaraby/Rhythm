@@ -1763,7 +1763,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                     val prefs = getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
                     Song(
                         id = songId,
-                        title = prefs.getString("song_title", "Rhythm") ?: "Rhythm",
+                        title = prefs.getString("song_title", "MusiK") ?: "MusiK",
                         artist = prefs.getString("artist_name", "") ?: "",
                         album = prefs.getString("album_name", "") ?: "",
                         uri = Uri.EMPTY,
@@ -2232,7 +2232,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                         
                         val song = Song(
                             id = songId,
-                            title = prefs.getString("song_title", "Rhythm") ?: "Rhythm",
+                            title = prefs.getString("song_title", "MusiK") ?: "MusiK",
                             artist = prefs.getString("artist_name", "") ?: "",
                             album = prefs.getString("album_name", "") ?: "",
                             uri = Uri.EMPTY,

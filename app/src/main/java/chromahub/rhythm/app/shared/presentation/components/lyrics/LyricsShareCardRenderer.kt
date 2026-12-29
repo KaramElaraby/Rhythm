@@ -334,7 +334,7 @@ object LyricsShareCardRenderer {
         innerShapeId: String,
         artworkShape: Shape? = null,
         logoBitmap: Bitmap? = null,
-        brandName: String = "Rhythm"
+        brandName: String = "MusiK"
     ): Bitmap = withContext(Dispatchers.Default) {
         val hPad = 88f
         val contentW = (CARD_WIDTH - hPad * 2).roundToInt()

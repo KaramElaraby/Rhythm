@@ -246,7 +246,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                                     Spacer(modifier = Modifier.height(12.dp))
                                     ExpressiveButtonGroup(
                                         items = listOf(
-                                            "Rhythm",
+                                            "MusiK",
                                             "Expressive"
                                         ),
                                         selectedIndex = if (playerThemeId == "MATERIAL") 0 else 1,
