@@ -297,6 +297,14 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     val bassBoostStrength = appSettings.bassBoostStrength
     val volumeBoostEnabled = appSettings.volumeBoostEnabled
     val volumeBoostPercent = appSettings.volumeBoostPercent
+
+    // Genre auto-tagging
+    val genreAutoTagEnabled = appSettings.genreAutoTagEnabled
+    val genreTagJournalCount = appSettings.genreTagJournalCount
+    private val _genreTagProgress = MutableStateFlow<Pair<Int, Int>?>(null)
+    val genreTagProgress = _genreTagProgress.asStateFlow()
+    private var genreAutoTagger: chromahub.rhythm.app.features.local.data.tags.GenreAutoTagger? = null
+    private var genreTagJob: kotlinx.coroutines.Job? = null
     val virtualizerEnabled = appSettings.virtualizerEnabled
     val virtualizerStrength = appSettings.virtualizerStrength
     val monoAudioEnabled = appSettings.monoAudioEnabled
@@ -2579,6 +2587,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 _songs.value = freshSongs
                 _albums.value = freshAlbums
                 _artists.value = freshArtists
+
+                // Fill in genres for tracks that have none, through the folder grant.
+                startGenreAutoTagPass()
 
                 // Re-populate dynamic playlists (if enabled)
                 if (appSettings.defaultPlaylistsEnabled.value) {
@@ -10475,6 +10486,47 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         _isBassBoostAvailable.value = appSettings.isBassBoostAvailable()
     }
     
+    private fun genreTagger(): chromahub.rhythm.app.features.local.data.tags.GenreAutoTagger {
+        return genreAutoTagger ?: chromahub.rhythm.app.features.local.data.tags.GenreAutoTagger(
+            getApplication(),
+            appSettings
+        ).also { genreAutoTagger = it }
+    }
+
+    fun setGenreAutoTagEnabled(enabled: Boolean) {
+        appSettings.setGenreAutoTagEnabled(enabled)
+        if (enabled) startGenreAutoTagPass()
+    }
+
+    fun startGenreAutoTagPass() {
+        if (!appSettings.genreAutoTagEnabled.value) return
+        if (!appSettings.hasMusicTreeWriteGrant()) return
+        if (genreTagJob?.isActive == true) return
+        genreTagJob = viewModelScope.launch {
+            val result = genreTagger().runPass(_songs.value) { done, total ->
+                _genreTagProgress.value = done to total
+            }
+            _genreTagProgress.value = null
+            if (result.written > 0) {
+                Log.d(TAG, "Genre auto-tag wrote ${result.written} genres (${result.skipped} skipped, ${result.failed} failed)")
+                refreshLibrary(showMediaScanLoader = false)
+            } else {
+                Log.d(TAG, "Genre auto-tag pass finished with nothing written (${result.reason ?: "no matches"})")
+            }
+        }
+    }
+
+    fun undoGenreTagChanges() {
+        viewModelScope.launch {
+            val undone = genreTagger().undoAll { done, total ->
+                _genreTagProgress.value = done to total
+            }
+            _genreTagProgress.value = null
+            Log.d(TAG, "Genre undo restored $undone files")
+            if (undone > 0) refreshLibrary(showMediaScanLoader = false)
+        }
+    }
+
     fun setVolumeBoost(enabled: Boolean, percent: Int = appSettings.volumeBoostPercent.value) {
         appSettings.setVolumeBoostPercent(percent)
         appSettings.setVolumeBoostEnabled(enabled)

@@ -202,6 +202,9 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
     val mediaScanMode by appSettings.mediaScanMode.collectAsState()
     val includeHiddenWhitelistedMedia by appSettings.includeHiddenWhitelistedMedia.collectAsState()
     val manualLibraryScanOnly by appSettings.manualLibraryScanOnly.collectAsState()
+    val genreAutoTagEnabled by musicViewModel.genreAutoTagEnabled.collectAsState()
+    val genreTagJournalCount by musicViewModel.genreTagJournalCount.collectAsState()
+    val genreTagProgress by musicViewModel.genreTagProgress.collectAsState()
     val minimumDuration by appSettings.minimumDuration.collectAsState()
 
     // Mode state
@@ -373,6 +376,43 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
                         } else {
                             appSettings.clearWhitelist()
                         }
+                    }
+                )
+            )
+        ),
+        SettingGroup(
+            title = "Genre tags",
+            items = listOf(
+                SettingItem(
+                    MaterialSymbolIcon("sell"),
+                    "Fill in missing genres",
+                    when {
+                        !appSettings.hasMusicTreeWriteGrant() ->
+                            "Needs the folder write permission from setup"
+                        genreTagProgress != null -> {
+                            val (done, total) = genreTagProgress!!
+                            "Tagging $done of $total"
+                        }
+                        else -> "Looks up tracks with no genre and writes it into the file"
+                    },
+                    toggleState = genreAutoTagEnabled,
+                    onToggleChange = { enabled ->
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                        musicViewModel.setGenreAutoTagEnabled(enabled)
+                    }
+                ),
+                SettingItem(
+                    MaterialSymbolIcon("undo"),
+                    "Undo genre changes",
+                    if (genreTagJournalCount == 0) {
+                        "Nothing written yet"
+                    } else {
+                        "$genreTagJournalCount files tagged by the app"
+                    },
+                    enabled = genreTagJournalCount > 0,
+                    onClick = {
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+                        musicViewModel.undoGenreTagChanges()
                     }
                 )
             )

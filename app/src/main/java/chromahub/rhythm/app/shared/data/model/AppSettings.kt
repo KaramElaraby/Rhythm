@@ -247,6 +247,8 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_BASS_BOOST_AVAILABLE = "bass_boost_available"
         private const val KEY_VOLUME_BOOST_ENABLED = "volume_boost_enabled"
         private const val KEY_VOLUME_BOOST_PERCENT = "volume_boost_percent"
+        private const val KEY_GENRE_AUTOTAG_ENABLED = "genre_autotag_enabled"
+        private const val KEY_GENRE_TAG_JOURNAL = "genre_tag_journal"
         private const val KEY_VIRTUALIZER_ENABLED = "virtualizer_enabled"
         private const val KEY_VIRTUALIZER_STRENGTH = "virtualizer_strength"
         private const val KEY_MONO_AUDIO_ENABLED = "mono_audio_enabled"
@@ -3151,6 +3153,88 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _bassBoostStrength.value = strength
     }
     
+    // ---- Genre auto-tagging -------------------------------------------------------------
+
+    /** Off until the user turns it on in library settings. */
+    private val _genreAutoTagEnabled = MutableStateFlow(prefs.getBoolean(KEY_GENRE_AUTOTAG_ENABLED, false))
+    val genreAutoTagEnabled: StateFlow<Boolean> = _genreAutoTagEnabled.asStateFlow()
+
+    fun setGenreAutoTagEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_GENRE_AUTOTAG_ENABLED, enabled) }
+        _genreAutoTagEnabled.value = enabled
+    }
+
+    data class GenreTagJournalEntry(
+        val uri: String,
+        val displayPath: String,
+        val title: String,
+        val artist: String,
+        val genre: String,
+        val appliedAtMs: Long
+    )
+
+    /** Everything the app itself wrote, so it can be undone later. Bounded to the newest 2000. */
+    fun genreTagJournal(): List<GenreTagJournalEntry> {
+        val raw = prefs.getString(KEY_GENRE_TAG_JOURNAL, null) ?: return emptyList()
+        return runCatching {
+            val array = org.json.JSONArray(raw)
+            (0 until array.length()).mapNotNull { index ->
+                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                GenreTagJournalEntry(
+                    uri = item.optString("uri"),
+                    displayPath = item.optString("displayPath"),
+                    title = item.optString("title"),
+                    artist = item.optString("artist"),
+                    genre = item.optString("genre"),
+                    appliedAtMs = item.optLong("appliedAtMs")
+                )
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun genreTagJournalUris(): Set<String> = genreTagJournal().map { it.uri }.toSet()
+
+    private val _genreTagJournalCount = MutableStateFlow(genreTagJournal().size)
+    val genreTagJournalCount: StateFlow<Int> = _genreTagJournalCount.asStateFlow()
+
+    fun appendGenreTagJournal(uri: String, displayPath: String, title: String, artist: String, genre: String) {
+        val entries = genreTagJournal() + GenreTagJournalEntry(
+            uri = uri,
+            displayPath = displayPath,
+            title = title,
+            artist = artist,
+            genre = genre,
+            appliedAtMs = System.currentTimeMillis()
+        )
+        writeGenreTagJournal(entries.takeLast(2000))
+    }
+
+    fun removeGenreTagJournalEntry(uri: String) {
+        writeGenreTagJournal(genreTagJournal().filterNot { it.uri == uri })
+    }
+
+    fun clearGenreTagJournal() {
+        writeGenreTagJournal(emptyList())
+    }
+
+    private fun writeGenreTagJournal(entries: List<GenreTagJournalEntry>) {
+        val array = org.json.JSONArray()
+        entries.forEach { entry ->
+            array.put(
+                org.json.JSONObject().apply {
+                    put("uri", entry.uri)
+                    put("displayPath", entry.displayPath)
+                    put("title", entry.title)
+                    put("artist", entry.artist)
+                    put("genre", entry.genre)
+                    put("appliedAtMs", entry.appliedAtMs)
+                }
+            )
+        }
+        prefs.edit { putString(KEY_GENRE_TAG_JOURNAL, array.toString()) }
+        _genreTagJournalCount.value = entries.size
+    }
+
     fun setVolumeBoostEnabled(enabled: Boolean) {
         prefs.edit { putBoolean(KEY_VOLUME_BOOST_ENABLED, enabled) }
         _volumeBoostEnabled.value = enabled
