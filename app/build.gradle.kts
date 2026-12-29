@@ -140,6 +140,18 @@ android {
             versionNameSuffix = "-debug"
             signingConfig = releaseSigning
         }
+        // Performance build for judging real-world speed: fully minified like release,
+        // but it keeps the ".debug" application id so it upgrades over the debug install
+        // in place (same data, same library) instead of becoming a second app.
+        // Debug-only tooling such as LeakCanary is not included.
+        create("perf") {
+            initWith(buildTypes.getByName("release"))
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-perf"
+            signingConfig = releaseSigning
+            isDebuggable = false
+            matchingFallbacks += listOf("release")
+        }
         // Required by the macrobenchmark module for baseline profile generation.
         // Mirrors release (fully minified + signed) so the profile reflects production.
         create("benchmark") {

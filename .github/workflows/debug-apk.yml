@@ -29,11 +29,16 @@ jobs:
       - name: Build debug APK (github flavor)
         run: ./gradlew assembleGithubDebug --stacktrace
 
+      - name: Build performance APK (github flavor, minified)
+        run: ./gradlew assembleGithubPerf --stacktrace
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: rhythm-debug-apk
-          path: app/build/outputs/apk/github/debug/*.apk
+          path: |
+            app/build/outputs/apk/github/debug/*.apk
+            app/build/outputs/apk/github/perf/*.apk
           retention-days: 30
 
       - name: Attach APK to the rolling debug release
@@ -42,11 +47,12 @@ jobs:
         run: |
           set -e
           APK=$(ls app/build/outputs/apk/github/debug/*.apk | head -n 1)
-          echo "APK: $APK"
+          PERF=$(ls app/build/outputs/apk/github/perf/*.apk | head -n 1)
+          echo "APK: $APK"; echo "PERF: $PERF"
           if gh release view debug-build >/dev/null 2>&1; then
-            gh release upload debug-build "$APK" --clobber
+            gh release upload debug-build "$APK" "$PERF" --clobber
           else
-            gh release create debug-build "$APK" \
+            gh release create debug-build "$APK" "$PERF" \
               --title "Debug build" \
               --notes "Debug-signed build for personal sideloading. Built from $GITHUB_SHA." \
               --prerelease
