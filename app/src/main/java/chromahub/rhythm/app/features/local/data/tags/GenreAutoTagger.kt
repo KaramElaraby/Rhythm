@@ -130,20 +130,10 @@ class GenreAutoTagger(
                     if (found == null) {
                         skipped += 1
                     } else {
-                        val sidecar = if (found.synced && treeUri != null) {
-                            tagWriter.writeLyricsSidecar(
-                                audioUri = song.uri,
-                                treeUri = treeUri,
-                                lyrics = found.text,
-                                baseName = "${song.artist} - ${song.title}"
-                            )
-                        } else {
-                            SafGenreTagWriter.Result.Skipped("plain lyrics")
-                        }
-                        val result = when (sidecar) {
-                            is SafGenreTagWriter.Result.Written -> sidecar
-                            else -> tagWriter.writeLyricsTag(song.uri, found.text)
-                        }
+                        // Embedded, always. The app reads embedded lyrics through its own tag
+                        // readers, while a .lrc written through the folder grant cannot be read back
+                        // by path on Android 11+, so the sidecar would be invisible in the player.
+                        val result = tagWriter.writeLyricsTag(song.uri, found.text)
                         when (result) {
                             is SafGenreTagWriter.Result.Written -> {
                                 lyrics += 1
