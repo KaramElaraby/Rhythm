@@ -274,7 +274,11 @@ class SafGenreTagWriter(private val context: Context) {
                 tempFile.outputStream().use { output -> input.copyTo(output) }
             } ?: return Result.Failed("could not open the file")
 
-            val audioFile = AudioFileIO.read(tempFile)
+            if (tempFile.length() == 0L) return Result.Skipped("the file came back empty")
+            val audioFile = runCatching { AudioFileIO.read(tempFile) }.getOrElse { error ->
+                // One unreadable file must not colour the whole pass: skip it and say why.
+                return Result.Skipped("not a readable audio file (${error.message})")
+            }
             apply(audioFile)
             AudioFileIO.write(audioFile)
 
