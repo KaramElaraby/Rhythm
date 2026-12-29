@@ -8,6 +8,7 @@ package chromahub.rhythm.app.features.local.data.tags
 import android.content.Context
 import android.util.Log
 import chromahub.rhythm.app.shared.data.model.AppSettings
+import chromahub.rhythm.app.shared.data.model.AutoFillKinds
 import chromahub.rhythm.app.shared.data.model.Song
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -64,8 +65,8 @@ class GenreAutoTagger(
             .filter { tagWriter.supports(it.uri) }
             .filter { song ->
                 song.genre.isNullOrBlank() ||
-                    !alreadyWritten.contains(song.uri.toString() + "|" + AppSettings.KIND_LYRICS) ||
-                    !alreadyWritten.contains(song.uri.toString() + "|" + AppSettings.KIND_ART)
+                    !alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.LYRICS) ||
+                    !alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.ART)
             }
             .take(MAX_PER_PASS)
             .toList()
@@ -85,7 +86,7 @@ class GenreAutoTagger(
             try {
                 // Genre first: it is the cheapest lookup and the one the library browses by.
                 if (song.genre.isNullOrBlank() &&
-                    !alreadyWritten.contains(song.uri.toString() + "|" + AppSettings.KIND_GENRE)
+                    !alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.GENRE)
                 ) {
                     val genre = lookupClient.lookup(song.artist, song.title)
                     if (genre.isNullOrBlank()) {
@@ -100,7 +101,7 @@ class GenreAutoTagger(
                                     title = song.title,
                                     artist = song.artist,
                                     genre = result.genre,
-                                    kind = AppSettings.KIND_GENRE
+                                    kind = AutoFillKinds.GENRE
                                 )
                             }
                             is SafGenreTagWriter.Result.Skipped -> skipped += 1
@@ -115,7 +116,7 @@ class GenreAutoTagger(
                 }
 
                 // Lyrics: timed ones go into a sidecar .lrc, plain ones into the tag.
-                if (!alreadyWritten.contains(song.uri.toString() + "|" + AppSettings.KIND_LYRICS)) {
+                if (!alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.LYRICS)) {
                     val found = enrichmentClient.lookupLyrics(
                         artist = song.artist,
                         title = song.title,
@@ -148,7 +149,7 @@ class GenreAutoTagger(
                                     title = song.title,
                                     artist = song.artist,
                                     genre = "",
-                                    kind = AppSettings.KIND_LYRICS
+                                    kind = AutoFillKinds.LYRICS
                                 )
                             }
                             is SafGenreTagWriter.Result.Skipped -> skipped += 1
@@ -163,7 +164,7 @@ class GenreAutoTagger(
                 }
 
                 // Art last: it is the write that rewrites the most of the file.
-                if (!alreadyWritten.contains(song.uri.toString() + "|" + AppSettings.KIND_ART)) {
+                if (!alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.ART)) {
                     val bytes = enrichmentClient.lookupArt(
                         artist = song.artist,
                         title = song.title,
@@ -182,7 +183,7 @@ class GenreAutoTagger(
                                     title = song.title,
                                     artist = song.artist,
                                     genre = "",
-                                    kind = AppSettings.KIND_ART
+                                    kind = AutoFillKinds.ART
                                 )
                             }
                             is SafGenreTagWriter.Result.Skipped -> skipped += 1
@@ -215,8 +216,8 @@ class GenreAutoTagger(
                 val uri = runCatching { android.net.Uri.parse(entry.uri) }.getOrNull()
                 if (uri != null) {
                     val result = when (entry.kind) {
-                        AppSettings.KIND_ART -> tagWriter.clearArt(uri)
-                        AppSettings.KIND_LYRICS -> tagWriter.clearLyricsTag(uri)
+                        AutoFillKinds.ART -> tagWriter.clearArt(uri)
+                        AutoFillKinds.LYRICS -> tagWriter.clearLyricsTag(uri)
                         else -> tagWriter.clearGenre(uri, entry.genre)
                     }
                     if (result is SafGenreTagWriter.Result.Written) {

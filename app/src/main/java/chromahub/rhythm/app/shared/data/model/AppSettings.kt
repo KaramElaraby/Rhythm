@@ -97,6 +97,14 @@ enum class LyricsApiPriority(val displayName: String) {
 /**
  * Singleton class to manage all app settings using SharedPreferences
  */
+
+/** Kinds of automatic tag writes, so undo can restore one without touching the others. */
+object AutoFillKinds {
+    const val GENRE = "genre"
+    const val LYRICS = "lyrics"
+    const val ART = "art"
+}
+
 class AppSettings private constructor(context: Context) {
     companion object {
         private const val PREFS_NAME = "rhythm_preferences"
@@ -3164,10 +3172,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _autoFillEnabled.value = enabled
     }
 
-    // Kinds of automatic tag writes, so undo can restore one without touching the others.
-    val KIND_GENRE: String get() = "genre"
-    val KIND_LYRICS: String get() = "lyrics"
-    val KIND_ART: String get() = "art"
 
     data class GenreTagJournalEntry(
         val uri: String,
@@ -3176,7 +3180,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         val artist: String,
         val genre: String,
         val appliedAtMs: Long,
-        val kind: String = KIND_GENRE
+        val kind: String = AutoFillKinds.GENRE
     )
 
     /** Everything the app itself wrote, so it can be undone later. Bounded to the newest 2000. */
@@ -3193,7 +3197,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
                     artist = item.optString("artist"),
                     genre = item.optString("genre"),
                     appliedAtMs = item.optLong("appliedAtMs"),
-                    kind = item.optString("kind").ifBlank { KIND_GENRE }
+                    kind = item.optString("kind").ifBlank { AutoFillKinds.GENRE }
                 )
             }
         }.getOrDefault(emptyList())
@@ -3210,7 +3214,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         title: String,
         artist: String,
         genre: String,
-        kind: String = KIND_GENRE
+        kind: String = AutoFillKinds.GENRE
     ) {
         val entries = genreTagJournal() + GenreTagJournalEntry(
             uri = uri,
@@ -3224,7 +3228,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         writeGenreTagJournal(entries.takeLast(2000))
     }
 
-    fun removeGenreTagJournalEntry(uri: String, kind: String = KIND_GENRE) {
+    fun removeGenreTagJournalEntry(uri: String, kind: String = AutoFillKinds.GENRE) {
         writeGenreTagJournal(genreTagJournal().filterNot { it.uri == uri && it.kind == kind })
     }
 
