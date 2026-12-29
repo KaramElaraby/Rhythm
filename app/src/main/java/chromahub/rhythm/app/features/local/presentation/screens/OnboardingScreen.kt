@@ -1455,32 +1455,6 @@ fun EnhancedWelcomeContent(
                     )
                 }
 
-                // Right Action: Vertically elongated Pill for Language Switcher
-                Box(
-                    modifier = Modifier
-                        .size(width = 68.dp, height = 80.dp)
-                        .clip(RoundedCornerShape(34.dp)) // pill shape
-                        .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f))
-                        .clickable {
-                            HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
-                            showLanguageSwitcher = true
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = RhythmIcons.Language,
-                        contentDescription = stringResource(R.string.cd_change_language),
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-
-            if (showLanguageSwitcher) {
-                LanguageSwitcherBottomSheet(
-                    onDismiss = { showLanguageSwitcher = false }
-                )
-            }
         }
     }
 }

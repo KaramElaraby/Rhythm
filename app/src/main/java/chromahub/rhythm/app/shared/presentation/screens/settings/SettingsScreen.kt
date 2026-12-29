@@ -320,13 +320,6 @@ fun SettingsScreen(
                         ))
                     }
                     add(SettingItem(
-                        RhythmIcons.Public,
-                        context.getString(R.string.settings_language),
-                        context.getString(R.string.settings_language_desc),
-                        palette = SettingsPalettes.SkyBlue,
-                        onClick = { showLanguageSwitcher = true }
-                    ))
-                    add(SettingItem(
                         MaterialSymbolIcon("touch_app"), 
                         context.getString(R.string.settings_haptic_feedback), 
                         context.getString(R.string.settings_haptic_feedback_desc), 
@@ -635,12 +628,6 @@ fun SettingsScreen(
                 onDismiss = { showDefaultScreenDialog = false },
                 appSettings = appSettings,
                 haptic = hapticFeedback
-            )
-        }
-
-        if (showLanguageSwitcher) {
-            LanguageSwitcherBottomSheet(
-                onDismiss = { showLanguageSwitcher = false }
             )
         }
         

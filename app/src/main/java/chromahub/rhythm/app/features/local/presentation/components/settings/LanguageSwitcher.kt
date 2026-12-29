@@ -53,36 +53,7 @@ data class LanguageOption(
 
 object LanguageHelper {
     val supportedLanguages = listOf(
-        LanguageOption("en", "English", "English", 100),
-        LanguageOption("ar", "Arabic", "العربية", 66),
-        LanguageOption("be", "Belarusian", "Беларуская", 0),
-        LanguageOption("bn", "Bengali", "বাংলা", 66),
-        LanguageOption("de", "German", "Deutsch", 67),
-        LanguageOption("el", "Greek", "Ελληνικά", 2),
-        LanguageOption("es", "Spanish", "Español", 74),
-        LanguageOption("et", "Estonian", "Eesti", 6),
-        LanguageOption("fr", "French", "Français", 72),
-        LanguageOption("fr-CA", "French (Canada)", "Français (Canada)", 66),
-        LanguageOption("hi", "Hindi", "हिन्दी", 66),
-        LanguageOption("hy", "Armenian", "Հայերեն", 1),
-        LanguageOption("id", "Indonesian", "Bahasa Indonesia", 81),
-        LanguageOption("it", "Italian", "Italiano", 66),
-        LanguageOption("ja", "Japanese", "日本語", 68),
-        LanguageOption("ko", "Korean", "한국어", 66),
-        LanguageOption("nl", "Dutch", "Nederlands", 66),
-        LanguageOption("pl", "Polish", "Polski", 66),
-        LanguageOption("pt", "Portuguese", "Português", 66),
-        LanguageOption("pt-BR", "Portuguese (Brazil)", "Português (Brasil)", 89),
-        LanguageOption("ru", "Russian", "Русский", 69),
-        LanguageOption("sv", "Swedish", "Svenska", 66),
-        LanguageOption("ta", "Tamil", "தமிழ்", 66),
-        LanguageOption("th", "Thai", "ไทย", 66),
-        LanguageOption("tr", "Turkish", "Türkçe", 66),
-        LanguageOption("uk", "Ukrainian", "Українська", 66),
-        LanguageOption("uz", "Uzbek", "Oʻzbekcha", 0),
-        LanguageOption("vi", "Vietnamese", "Tiếng Việt", 66),
-        LanguageOption("zh", "Chinese (Simplified)", "简体中文", 69),
-        LanguageOption("zh-TW", "Chinese (Traditional)", "繁體中文", 68)
+        LanguageOption("en", "English", "English", 100)
     )
     
     fun getCurrentLanguage(context: Context): String {
