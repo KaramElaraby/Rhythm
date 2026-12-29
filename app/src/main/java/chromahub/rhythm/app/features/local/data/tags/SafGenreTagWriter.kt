@@ -31,6 +31,16 @@ class SafGenreTagWriter(private val context: Context) {
         /** Extensions jaudiotagger can rewrite safely. Anything else is left alone. */
         private val WRITABLE_EXTENSIONS = setOf("mp3", "flac", "m4a", "mp4", "ogg", "opus", "wav", "aiff")
 
+        /** Extension for each mime type MediaStore reports. */
+        private val MIME_TO_EXTENSION = mapOf(
+            "audio/mpeg" to "mp3", "audio/mp3" to "mp3",
+            "audio/flac" to "flac", "audio/x-flac" to "flac",
+            "audio/mp4" to "m4a", "audio/m4a" to "m4a", "audio/x-m4a" to "m4a", "audio/aac" to "m4a",
+            "audio/ogg" to "ogg", "audio/opus" to "opus",
+            "audio/wav" to "wav", "audio/x-wav" to "wav",
+            "audio/aiff" to "aiff"
+        )
+
         /** The same formats, as the mime types MediaStore reports for them. */
         private val WRITABLE_MIME_TYPES = setOf(
             "audio/mpeg", "audio/mp3", "audio/flac", "audio/x-flac", "audio/mp4", "audio/m4a",
@@ -64,6 +74,20 @@ class SafGenreTagWriter(private val context: Context) {
         return extension in WRITABLE_EXTENSIONS
     }
 
+    /**
+     * The extension the temp copy must carry. jaudiotagger picks its reader from the file name, so a
+     * copy called "something.tmp" cannot be read at all: "No Reader associated with this extension:tmp".
+     */
+    private fun extensionFor(uri: Uri, pathHint: String? = null): String {
+        val fromName = sequenceOf(pathHint, uri.lastPathSegment)
+            .filterNotNull()
+            .map { it.substringAfterLast('.', "").lowercase() }
+            .firstOrNull { it in WRITABLE_EXTENSIONS }
+        if (fromName != null) return fromName
+        val mime = runCatching { context.contentResolver.getType(uri) }.getOrNull()
+        return MIME_TO_EXTENSION[mime] ?: "mp3"
+    }
+
     /** True when the file already carries lyrics, so the pass never replaces someone else's. */
     fun hasLyrics(uri: Uri, pathHint: String? = null): Boolean = probe(uri, pathHint, "lyrics-probe") { audioFile ->
         runCatching { audioFile.tag?.getFirst(FieldKey.LYRICS)?.isNotBlank() == true }.getOrDefault(false)
@@ -76,7 +100,7 @@ class SafGenreTagWriter(private val context: Context) {
 
     private fun probe(uri: Uri, pathHint: String?, prefix: String, check: (org.jaudiotagger.audio.AudioFile) -> Boolean): Boolean {
         if (!supports(uri, pathHint)) return false
-        val tempFile = File(context.cacheDir, "$prefix-${System.currentTimeMillis()}.tmp")
+        val tempFile = File(context.cacheDir, "$prefix-${System.currentTimeMillis()}.${extensionFor(uri, pathHint)}")
         return try {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
@@ -99,7 +123,7 @@ class SafGenreTagWriter(private val context: Context) {
             return Result.Skipped("unsupported format")
         }
         val resolver = context.contentResolver
-        val tempFile = File(context.cacheDir, "genre-tag-${System.currentTimeMillis()}.tmp")
+        val tempFile = File(context.cacheDir, "genre-tag-${System.currentTimeMillis()}.${extensionFor(uri)}")
         return try {
             resolver.openInputStream(uri)?.use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
@@ -146,7 +170,7 @@ class SafGenreTagWriter(private val context: Context) {
     fun clearGenre(uri: Uri, expectedGenre: String): Result {
         if (!supports(uri)) return Result.Skipped("unsupported format")
         val resolver = context.contentResolver
-        val tempFile = File(context.cacheDir, "genre-undo-${System.currentTimeMillis()}.tmp")
+        val tempFile = File(context.cacheDir, "genre-undo-${System.currentTimeMillis()}.${extensionFor(uri)}")
         return try {
             resolver.openInputStream(uri)?.use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
@@ -192,7 +216,7 @@ class SafGenreTagWriter(private val context: Context) {
     ): Result {
         if (!supports(uri)) return Result.Skipped("unsupported format")
         val resolver = context.contentResolver
-        val tempFile = File(context.cacheDir, "$prefix-${System.currentTimeMillis()}.tmp")
+        val tempFile = File(context.cacheDir, "$prefix-${System.currentTimeMillis()}.${extensionFor(uri)}")
         return try {
             resolver.openInputStream(uri)?.use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
