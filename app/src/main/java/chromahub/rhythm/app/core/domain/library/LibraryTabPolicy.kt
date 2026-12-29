@@ -15,6 +15,7 @@ object LibraryTabPolicy {
         "LIKED",
         "PLAYLISTS",
         "ALBUMS",
+        "GENRES",
         "ARTISTS",
         "ALBUM_ARTISTS",
         "EXPLORER"
@@ -52,10 +53,15 @@ object LibraryTabPolicy {
             target = "LIKED",
             anchor = "SONGS"
         )
-        return insertIfMissingAfter(
+        val withAlbumArtists = insertIfMissingAfter(
             list = withLiked,
             target = "ALBUM_ARTISTS",
             anchor = "ARTISTS"
+        )
+        return insertIfMissingAfter(
+            list = withAlbumArtists,
+            target = "GENRES",
+            anchor = "ALBUMS"
         )
     }
 

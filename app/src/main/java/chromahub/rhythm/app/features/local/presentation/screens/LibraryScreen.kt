@@ -403,6 +403,7 @@ fun LibraryScreen(
                 "LIKED" -> context.getString(R.string.settings_tab_liked)
                 "PLAYLISTS" -> context.getString(R.string.settings_tab_playlists)
                 "ALBUMS" -> context.getString(R.string.settings_tab_albums)
+                "GENRES" -> "Genres"
                 "ARTISTS" -> context.getString(R.string.settings_tab_artists)
                 "ALBUM_ARTISTS" -> context.getString(R.string.settings_tab_album_artists)
                 "DATES" -> context.getString(R.string.settings_tab_dates)
@@ -1864,6 +1865,12 @@ fun LibraryScreen(
                                     modifier = Modifier.fillMaxSize()
                                 ) { page ->
                                 when (visibleTabIds.getOrNull(page)) {
+                                    "GENRES" -> GenresTabContent(
+                                        songs = filteredSongs,
+                                        onSongClick = onSongClick,
+                                        onPlayQueue = onPlayQueue,
+                                        onShuffleQueue = onShuffleQueue
+                                    )
                                     "SONGS" -> {
                                         SingleCardSongsContent(
                                         songs = filteredSongs,

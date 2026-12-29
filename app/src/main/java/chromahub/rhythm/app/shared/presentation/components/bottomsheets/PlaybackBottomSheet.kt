@@ -165,6 +165,8 @@ fun PlaybackBottomSheet(
     val equalizerEnabled by appSettings.equalizerEnabled.collectAsState()
     val bassBoostEnabled by appSettings.bassBoostEnabled.collectAsState()
     val bassBoostStrength by appSettings.bassBoostStrength.collectAsState()
+    val volumeBoostEnabled by appSettings.volumeBoostEnabled.collectAsState()
+    val volumeBoostPercent by appSettings.volumeBoostPercent.collectAsState()
     val virtualizerEnabled by appSettings.virtualizerEnabled.collectAsState()
     val virtualizerStrength by appSettings.virtualizerStrength.collectAsState()
     val isAudioOffloadActive by appSettings.isAudioOffloadActive.collectAsState()
@@ -333,6 +335,8 @@ fun PlaybackBottomSheet(
                             equalizerEnabled = equalizerEnabled,
                             bassBoostEnabled = bassBoostEnabled,
                             bassBoostStrength = bassBoostStrength,
+                            volumeBoostEnabled = volumeBoostEnabled,
+                            volumeBoostPercent = volumeBoostPercent,
                             virtualizerEnabled = virtualizerEnabled,
                             virtualizerStrength = virtualizerStrength,
                             onAudioNormalizationChange = { appSettings.setAudioNormalization(it) },
@@ -345,6 +349,12 @@ fun PlaybackBottomSheet(
                             onBassBoostStrengthChange = { strength ->
                                 appSettings.setBassBoostStrength(strength)
                                 musicViewModel.setBassBoost(bassBoostEnabled, strength.toShort())
+                            },
+                            onVolumeBoostEnabledChange = { enabled ->
+                                musicViewModel.setVolumeBoost(enabled, volumeBoostPercent)
+                            },
+                            onVolumeBoostPercentChange = { percent ->
+                                musicViewModel.setVolumeBoost(true, percent)
                             },
                             onVirtualizerEnabledChange = { enabled ->
                                 appSettings.setVirtualizerEnabled(enabled)
@@ -1316,6 +1326,8 @@ private fun AudioEffectsCard(
     equalizerEnabled: Boolean,
     bassBoostEnabled: Boolean,
     bassBoostStrength: Int,
+    volumeBoostEnabled: Boolean,
+    volumeBoostPercent: Int,
     virtualizerEnabled: Boolean,
     virtualizerStrength: Int,
     onAudioNormalizationChange: (Boolean) -> Unit,
@@ -1323,6 +1335,8 @@ private fun AudioEffectsCard(
     onEqualizerEnabledChange: (Boolean) -> Unit,
     onBassBoostEnabledChange: (Boolean) -> Unit,
     onBassBoostStrengthChange: (Int) -> Unit,
+    onVolumeBoostEnabledChange: (Boolean) -> Unit,
+    onVolumeBoostPercentChange: (Int) -> Unit,
     onVirtualizerEnabledChange: (Boolean) -> Unit,
     onVirtualizerStrengthChange: (Int) -> Unit,
     onNavigateToEqualizer: (() -> Unit)? = null,
@@ -1422,6 +1436,61 @@ private fun AudioEffectsCard(
                     if (!isOffloadEnforced) {
                         HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
                         onBassBoostEnabledChange(!bassBoostEnabled)
+                    }
+                }
+            )
+        )
+        add(
+            Material3SettingsItem(
+                icon = RhythmIcons.VolumeUp,
+                title = { Text(text = context.getString(R.string.settings_volume_boost)) },
+                description = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        val fullDesc = when {
+                            isOffloadEnforced -> "Unavailable in Lite Mode"
+                            volumeBoostEnabled -> "$volumeBoostPercent% of normal level, peaks limited"
+                            isAudioOffloadActive -> "Turns off Audio Offload when enabled"
+                            else -> context.getString(R.string.settings_volume_boost_desc)
+                        }
+                        Text(text = fullDesc)
+                        if (volumeBoostEnabled && !isOffloadEnforced) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            val volumeBoostSliderState = rememberSyncedSliderState(
+                                value = volumeBoostPercent.toFloat(),
+                                valueRange = 100f..200f
+                            )
+                            Slider(
+                                state = volumeBoostSliderState,
+                                onValueChange = { onVolumeBoostPercentChange(it.roundToInt()) },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = SliderDefaults.colors(
+                                    thumbColor = MaterialTheme.colorScheme.primary,
+                                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                                ),
+                                onValueChangeFinished = {
+                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
+                                }
+                            )
+                        }
+                    }
+                },
+                trailingContent = {
+                    AnimatedAudioSwitch(
+                        checked = if (isOffloadEnforced) false else volumeBoostEnabled,
+                        onCheckedChange = {
+                            if (!isOffloadEnforced) {
+                                onVolumeBoostEnabledChange(it)
+                            }
+                        },
+                        enabled = !isOffloadEnforced
+                    )
+                },
+                enabled = !isOffloadEnforced,
+                onClick = {
+                    if (!isOffloadEnforced) {
+                        HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
+                        onVolumeBoostEnabledChange(!volumeBoostEnabled)
                     }
                 }
             )
