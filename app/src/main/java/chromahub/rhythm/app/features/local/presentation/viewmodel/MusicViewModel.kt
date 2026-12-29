@@ -10507,29 +10507,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startGenreAutoTagPass() {
         if (!appSettings.autoFillEnabled.value) return
-        if (!appSettings.hasMusicTreeWriteGrant()) return
-        if (genreTagJob?.isActive == true) return
-        genreTagJob = viewModelScope.launch {
-            val result = genreTagger().runPass(_songs.value) { done, total ->
-                _genreTagProgress.value = done to total
-            }
-            _genreTagProgress.value = null
-            val report = when {
-                result.written > 0 ->
-                    "Last pass: ${result.genres} genres, ${result.lyrics} lyrics, ${result.art} covers, ${result.skipped} skipped"
-                result.reason != null ->
-                    "Last pass did nothing: ${result.reason}"
-                else ->
-                    "Last pass found no matches (${result.skipped} tracks had nothing on LRCLib or MusicBrainz)"
-            }
-            appSettings.setAutoFillReport(report)
-            if (result.written > 0) {
-                Log.d(TAG, "Auto-fill wrote ${result.genres} genres, ${result.lyrics} lyrics, ${result.art} artwork (${result.skipped} skipped, ${result.failed} failed)")
-                refreshLibrary(showMediaScanLoader = false)
-            } else {
-                Log.d(TAG, "Genre auto-tag pass finished with nothing written (${result.reason ?: "no matches"})")
-            }
-        }
+        // The pass runs in a worker, not in this view model, so closing the app does not stop it.
+        chromahub.rhythm.app.infrastructure.worker.AutoFillWorker.enqueue(getApplication())
     }
 
     fun undoGenreTagChanges() {

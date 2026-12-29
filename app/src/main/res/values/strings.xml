@@ -723,7 +723,12 @@
 <string name="playlist_create">Create Playlist</string>
     <string name="playlist_name_empty">Playlist name cannot be empty</string>
     <string name="playlist_queue_not_empty">Queue Not Empty</string>
-<string name="licenses_title">Open Source Licenses</string>
+<string name="auto_fill_channel_name">MusiK Filling In Details</string>
+    <string name="auto_fill_channel_desc">Shows progress while MusiK fills in genres, lyrics and cover art</string>
+    <string name="auto_fill_notification_title">Filling in missing details</string>
+    <string name="auto_fill_notification_progress">Filling %1$d of %2$d</string>
+    <string name="auto_fill_notification_starting">Looking for tracks that need something</string>
+    <string name="licenses_title">Open Source Licenses</string>
     <string name="licenses_desc">Built with amazing open source projects</string>
     <string name="licenses_attribution">This app is a modified fork of Rhythm by Anjishnu Nandi (cromaguy), used and redistributed under GPL-3.0. Libraries are licensed under Apache or compatible licenses</string>
 <string name="library_tab_order_title">Library Tab Order</string>
