@@ -1,0 +1,53 @@
+name: Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build debug APK (github flavor)
+        run: ./gradlew assembleGithubDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: rhythm-debug-apk
+          path: app/build/outputs/apk/github/debug/*.apk
+          retention-days: 30
+
+      - name: Attach APK to the rolling debug release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          APK=$(ls app/build/outputs/apk/github/debug/*.apk | head -n 1)
+          echo "APK: $APK"
+          if gh release view debug-build >/dev/null 2>&1; then
+            gh release upload debug-build "$APK" --clobber
+          else
+            gh release create debug-build "$APK" \
+              --title "Debug build" \
+              --notes "Debug-signed build for personal sideloading. Built from $GITHUB_SHA." \
+              --prerelease
+          fi
