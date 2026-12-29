@@ -2,15 +2,8 @@ name: Perf measurement
 
 on:
   workflow_dispatch:
-    inputs:
-      ref:
-        description: "Commit or branch to measure"
-        required: true
-        default: main
-      label:
-        description: "Label for this measurement (before/after)"
-        required: true
-        default: measure
+  push:
+    branches: [ "main" ]
 
 permissions:
   contents: read
@@ -22,10 +15,24 @@ jobs:
   measure:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ref: 29eb95ab814d80f3c68aa501466fe47e53e1c183
+            label: before
+          - ref: main
+            label: after
+    name: measure (${{ matrix.label }})
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ matrix.ref }}
+
+      - name: Which commit
+        run: |
+          echo "label=${{ matrix.label }}"
+          git rev-parse HEAD
 
       - uses: actions/setup-java@v6
         with:
