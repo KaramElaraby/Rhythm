@@ -12,6 +12,7 @@ import android.util.Log
 import java.io.File
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
+import org.jaudiotagger.tag.images.ArtworkFactory
 
 /**
  * Writes a genre into an audio file's tag through the folder grant the user picked in onboarding.
@@ -182,7 +183,8 @@ class SafGenreTagWriter(private val context: Context) {
                 prefix = "art-tag",
                 apply = { audioFile ->
                     val tag = audioFile.tagOrCreateAndSetDefault
-                    tag.setField(FieldKey.ARTWORK, imageFile)
+                    val artwork = ArtworkFactory.createArtworkFromFile(imageFile)
+                    if (artwork != null) tag.setField(artwork)
                 },
                 verify = { audioFile ->
                     val artwork = audioFile.tag?.firstArtwork
@@ -253,7 +255,7 @@ class SafGenreTagWriter(private val context: Context) {
     fun clearArt(uri: Uri): Result = rewrite(
         uri = uri,
         prefix = "art-undo",
-        apply = { audioFile -> audioFile.tagOrCreateAndSetDefault.deleteField(FieldKey.ARTWORK) },
+        apply = { audioFile -> audioFile.tagOrCreateAndSetDefault.deleteArtworkField() },
         verify = { audioFile -> audioFile.tag?.firstArtwork == null }
     )
 
