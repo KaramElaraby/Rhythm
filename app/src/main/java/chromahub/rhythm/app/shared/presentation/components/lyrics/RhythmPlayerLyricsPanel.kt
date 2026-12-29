@@ -142,78 +142,8 @@ internal fun RhythmPlayerLyricsPanel(
             }
 
             !hasLyrics -> {
-                val message = if (onlineOnlyLyrics) {
-                    stringResource(R.string.lyrics_currently_no_lyrics)
-                } else {
-                    stringResource(R.string.lyrics_no_lyrics)
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                ) {
-                    Icon(
-                        imageVector = RhythmIcons.MusicNote,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = textColor.copy(alpha = 0.8f)
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = textColor.copy(alpha = 0.8f),
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    RhythmGroupedButton(
-                        size = RhythmButtonSize.Small
-                    ) {
-                        RhythmButtonWeighted(
-                            onClick = {
-                                HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
-                                onRetryLyrics()
-                            },
-                            weight = 1f,
-                            isFirst = true,
-                            isLast = false,
-                            icon = RhythmIcons.Refresh,
-                            text = stringResource(R.string.updates_retry),
-                            containerColor = buttonContainerColor,
-                            contentColor = buttonContentColor
-                        )
-                        RhythmButtonWeighted(
-                            onClick = {
-                                HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
-                                onShowLyricsEditor()
-                            },
-                            weight = 1f,
-                            isFirst = false,
-                            isLast = onNavigateToLyricsSettings == null,
-                            icon = RhythmIcons.Player.Lyrics,
-                            text = stringResource(R.string.lyrics_editor_short),
-                            containerColor = buttonContainerColor,
-                            contentColor = buttonContentColor
-                        )
-                        if (onNavigateToLyricsSettings != null) {
-                            RhythmButtonWeighted(
-                                onClick = {
-                                    HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
-                                    onNavigateToLyricsSettings()
-                                },
-                                weight = 1f,
-                                isFirst = false,
-                                isLast = true,
-                                icon = MaterialSymbolIcon("settings", filled = true),
-                                text = stringResource(R.string.lyrics_settings_short),
-                                containerColor = buttonContainerColor,
-                                contentColor = buttonContentColor
-                            )
-                        }
-                    }
-                }
+                // Nothing to show and nothing to retry: the online lookup is gone from this build,
+                // so a Retry button here would be a dead control.
             }
 
             else -> {
