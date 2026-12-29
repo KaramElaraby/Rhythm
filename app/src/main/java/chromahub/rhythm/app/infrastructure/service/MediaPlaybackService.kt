@@ -140,6 +140,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     
     // Rhythm audio processors (replaced Android BassBoost and Spatializer for better quality)
     private var rhythmBassBoostProcessor: chromahub.rhythm.app.infrastructure.audio.RhythmBassBoostProcessor? = null
+    private var rhythmVolumeBoostProcessor: chromahub.rhythm.app.infrastructure.audio.RhythmVolumeBoostProcessor? = null
     private var rhythmSpatializationProcessor: chromahub.rhythm.app.infrastructure.audio.RhythmSpatializationProcessor? = null
     private var rhythmMonoAudioProcessor: chromahub.rhythm.app.infrastructure.audio.RhythmMonoAudioProcessor? = null
     private var rhythmViperProcessor: chromahub.rhythm.app.infrastructure.audio.viper.ViperAudioProcessor? = null
@@ -538,6 +539,20 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
                 setEnabled(appSettings.bassBoostEnabled.value)
                 setStrength(appSettings.bassBoostStrength.value.toShort())
             }
+            rhythmVolumeBoostProcessor = chromahub.rhythm.app.infrastructure.audio.RhythmVolumeBoostProcessor().apply {
+                setEnabled(appSettings.volumeBoostEnabled.value)
+                setPercent(appSettings.volumeBoostPercent.value)
+            }
+            // Keep the parent processor in step with the setting no matter who changes it.
+            serviceScope.launch {
+                kotlinx.coroutines.flow.combine(
+                    appSettings.volumeBoostEnabled,
+                    appSettings.volumeBoostPercent
+                ) { enabled, percent -> enabled to percent }.collect { (enabled, percent) ->
+                    rhythmVolumeBoostProcessor?.setEnabled(enabled)
+                    rhythmVolumeBoostProcessor?.setPercent(percent)
+                }
+            }
             rhythmSpatializationProcessor = chromahub.rhythm.app.infrastructure.audio.RhythmSpatializationProcessor().apply {
                 setEnabled(appSettings.virtualizerEnabled.value)
                 setStrength(appSettings.virtualizerStrength.value.toShort())
@@ -911,6 +926,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         rhythmPlayerEngine = RhythmPlayerEngine(
             applicationContext,
             bassBoostProcessor = rhythmBassBoostProcessor,
+            volumeBoostProcessor = rhythmVolumeBoostProcessor,
             spatializationProcessor = rhythmSpatializationProcessor,
             monoProcessor = rhythmMonoAudioProcessor,
             viperProcessor = rhythmViperProcessor,
@@ -4177,6 +4193,11 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 if (bassBoostShouldBeEnabled) {
                     processor.setStrength(appSettings.bassBoostStrength.value.toShort())
                 }
+            }
+
+            rhythmVolumeBoostProcessor?.let { processor ->
+                processor.setEnabled(appSettings.volumeBoostEnabled.value)
+                processor.setPercent(appSettings.volumeBoostPercent.value)
             }
 
             val virtualizerEnabled = appSettings.virtualizerEnabled.value

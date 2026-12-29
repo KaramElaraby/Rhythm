@@ -338,6 +338,8 @@ fun EqualizerScreen(
     val equalizerBandLevelsState by viewModel.equalizerBandLevels.collectAsState()
     val bassBoostEnabledState by viewModel.bassBoostEnabled.collectAsState()
     val bassBoostStrengthState by viewModel.bassBoostStrength.collectAsState()
+    val volumeBoostEnabledState by viewModel.volumeBoostEnabled.collectAsState()
+    val volumeBoostPercentState by viewModel.volumeBoostPercent.collectAsState()
     val virtualizerEnabledState by viewModel.virtualizerEnabled.collectAsState()
     val virtualizerStrengthState by viewModel.virtualizerStrength.collectAsState()
     val spatializationStatus by viewModel.spatializationStatus.collectAsState()
@@ -399,6 +401,8 @@ fun EqualizerScreen(
         }
     }
     var isBassBoostEnabled by remember(bassBoostEnabledState) { mutableStateOf(bassBoostEnabledState) }
+    var isVolumeBoostEnabled by remember(volumeBoostEnabledState) { mutableStateOf(volumeBoostEnabledState) }
+    var volumeBoostPercent by remember(volumeBoostPercentState) { mutableFloatStateOf(volumeBoostPercentState.toFloat()) }
     var bassBoostStrength by remember(bassBoostStrengthState) { mutableFloatStateOf(bassBoostStrengthState.toFloat()) }
     var isVirtualizerEnabled by remember(virtualizerEnabledState) { mutableStateOf(virtualizerEnabledState) }
     var virtualizerStrength by remember(virtualizerStrengthState) { mutableFloatStateOf(virtualizerStrengthState.toFloat()) }
@@ -1331,6 +1335,41 @@ fun EqualizerScreen(
                     )
                 }
 
+                val volumeBoostCard: @Composable (Modifier) -> Unit = { cardModifier ->
+                    ExpressiveEffectCard(
+                        title = stringResource(R.string.settings_volume_boost),
+                        icon = RhythmIcons.VolumeUp,
+                        value = volumeBoostPercent,
+                        valueRange = 100f..200f,
+                        isEnabled = !isBitPerfectActive && isVolumeBoostEnabled,
+                        isAvailable = !isBitPerfectActive,
+                        activeColor = MaterialTheme.colorScheme.primary,
+                        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        onActiveContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        valueLabel = { percent -> "${percent.toInt()}%" },
+                        onValueChange = { percent ->
+                            if (!isBitPerfectActive) {
+                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
+                                volumeBoostPercent = percent
+                                viewModel.setVolumeBoost(true, percent.toInt())
+                            }
+                        },
+                        onEnabledChange = { enabled ->
+                            if (!isBitPerfectActive) {
+                                HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                isVolumeBoostEnabled = enabled
+                                viewModel.setVolumeBoost(enabled, volumeBoostPercent.toInt())
+                            }
+                        },
+                        statusText = when {
+                            isBitPerfectActive -> "Disabled (Bit-Perfect Mode)"
+                            isVolumeBoostEnabled -> stringResource(R.string.settings_volume_boost_active)
+                            else -> stringResource(R.string.settings_volume_boost_desc)
+                        },
+                        modifier = cardModifier
+                    )
+                }
+
                 val virtualizerCard: @Composable (Modifier) -> Unit = { cardModifier ->
                     ExpressiveEffectCard(
                         title = stringResource(R.string.virtualizer),
@@ -1375,6 +1414,7 @@ fun EqualizerScreen(
                     ) {
                         bassBoostCard(Modifier.fillMaxWidth())
                         virtualizerCard(Modifier.fillMaxWidth())
+                        volumeBoostCard(Modifier.fillMaxWidth())
                     }
                 } else {
                     Row(
@@ -1384,6 +1424,8 @@ fun EqualizerScreen(
                         bassBoostCard(Modifier.weight(1f))
                         virtualizerCard(Modifier.weight(1f))
                     }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    volumeBoostCard(Modifier.fillMaxWidth())
                 }
 
             }
@@ -1544,7 +1586,8 @@ private fun ExpressiveEffectCard(
     onValueChange: (Float) -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     statusText: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    valueLabel: ((Float) -> String)? = null
 ) {
     val containerColor by animateColorAsState(
         targetValue = if (isEnabled) activeContainerColor else MaterialTheme.colorScheme.surfaceContainer,
@@ -1603,7 +1646,7 @@ private fun ExpressiveEffectCard(
 
                 val percentage = ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start) * 100).toInt()
                 Text(
-                    text = "$percentage%",
+                    text = valueLabel?.invoke(value) ?: "$percentage%",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = contentColor

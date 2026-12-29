@@ -245,6 +245,8 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_BASS_BOOST_ENABLED = "bass_boost_enabled"
         private const val KEY_BASS_BOOST_STRENGTH = "bass_boost_strength"
         private const val KEY_BASS_BOOST_AVAILABLE = "bass_boost_available"
+        private const val KEY_VOLUME_BOOST_ENABLED = "volume_boost_enabled"
+        private const val KEY_VOLUME_BOOST_PERCENT = "volume_boost_percent"
         private const val KEY_VIRTUALIZER_ENABLED = "virtualizer_enabled"
         private const val KEY_VIRTUALIZER_STRENGTH = "virtualizer_strength"
         private const val KEY_MONO_AUDIO_ENABLED = "mono_audio_enabled"
@@ -1269,6 +1271,15 @@ class AppSettings private constructor(context: Context) {
     
     private val _bassBoostStrength = MutableStateFlow(prefs.getInt(KEY_BASS_BOOST_STRENGTH, 0))
     val bassBoostStrength: StateFlow<Int> = _bassBoostStrength.asStateFlow()
+
+    /** Loudness boost above unity gain, 100% (off) to 200% (twice the amplitude). */
+    private val _volumeBoostEnabled = MutableStateFlow(prefs.getBoolean(KEY_VOLUME_BOOST_ENABLED, false))
+    val volumeBoostEnabled: StateFlow<Boolean> = _volumeBoostEnabled.asStateFlow()
+
+    private val _volumeBoostPercent = MutableStateFlow(
+        prefs.getInt(KEY_VOLUME_BOOST_PERCENT, 150).coerceIn(100, 200)
+    )
+    val volumeBoostPercent: StateFlow<Int> = _volumeBoostPercent.asStateFlow()
     
     private val _virtualizerEnabled = MutableStateFlow(prefs.getBoolean(KEY_VIRTUALIZER_ENABLED, false))
     val virtualizerEnabled: StateFlow<Boolean> = _virtualizerEnabled.asStateFlow()
@@ -3140,6 +3151,17 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _bassBoostStrength.value = strength
     }
     
+    fun setVolumeBoostEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_VOLUME_BOOST_ENABLED, enabled) }
+        _volumeBoostEnabled.value = enabled
+    }
+
+    fun setVolumeBoostPercent(percent: Int) {
+        val safe = percent.coerceIn(100, 200)
+        prefs.edit { putInt(KEY_VOLUME_BOOST_PERCENT, safe) }
+        _volumeBoostPercent.value = safe
+    }
+
     fun setBassBoostAvailable(available: Boolean) {
         prefs.edit { putBoolean(KEY_BASS_BOOST_AVAILABLE, available) }
     }

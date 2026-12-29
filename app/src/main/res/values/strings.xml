@@ -1282,6 +1282,9 @@
     <string name="settings_adjust_artwork_corners">Adjust album artwork corner radius</string>
     <string name="settings_always_start_collapsed">Always Start Collapsed</string>
     <string name="settings_artwork">Artwork</string>
+    <string name="settings_volume_boost">Volume boost</string>
+    <string name="settings_volume_boost_desc">Boost above the device maximum</string>
+    <string name="settings_volume_boost_active">Boost active, peaks limited</string>
     <string name="settings_bass_boost">Bass Boost</string>
     <string name="settings_carousel_style">Carousel Style</string>
     <string name="settings_choose_header_content">Choose what to show in header</string>

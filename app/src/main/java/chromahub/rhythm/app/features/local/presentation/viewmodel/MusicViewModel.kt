@@ -295,6 +295,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     val equalizerBandLevels = appSettings.equalizerBandLevels
     val bassBoostEnabled = appSettings.bassBoostEnabled
     val bassBoostStrength = appSettings.bassBoostStrength
+    val volumeBoostEnabled = appSettings.volumeBoostEnabled
+    val volumeBoostPercent = appSettings.volumeBoostPercent
     val virtualizerEnabled = appSettings.virtualizerEnabled
     val virtualizerStrength = appSettings.virtualizerStrength
     val monoAudioEnabled = appSettings.monoAudioEnabled
@@ -10473,6 +10475,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         _isBassBoostAvailable.value = appSettings.isBassBoostAvailable()
     }
     
+    fun setVolumeBoost(enabled: Boolean, percent: Int = appSettings.volumeBoostPercent.value) {
+        appSettings.setVolumeBoostPercent(percent)
+        appSettings.setVolumeBoostEnabled(enabled)
+    }
+
     fun setBassBoostAvailable(available: Boolean) {
         _isBassBoostAvailable.value = available
         appSettings.setBassBoostAvailable(available)
