@@ -163,7 +163,6 @@ object TourPlanBuilder {
         OnboardingStep.LIBRARY_SETUP,
         OnboardingStep.WIDGETS,
         OnboardingStep.INTEGRATIONS,
-        OnboardingStep.UPDATER,
         OnboardingStep.BACKUP_RESTORE,
         OnboardingStep.RHYTHM_STATS,
         OnboardingStep.SETUP_FINISHED,
@@ -246,8 +245,7 @@ object TourPlanBuilder {
                 }
                 if (updatesNeedAttention(signals)) {
                     add(
-                        OnboardingStep.UPDATER,
-                        TourAct.OPTIONAL,
+                                        TourAct.OPTIONAL,
                         reason = "updates paused or non-default channel"
                     )
                 }

@@ -302,37 +302,7 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             parentScreen = context.getString(R.string.settings_player_customization),
             settingKey = "agsl_fluid_backdrop_enabled"
         ))
-        add(SearchableSettingItem(
-            id = "listenbrainz_scrobble",
-            title = context.getString(R.string.search_index_listenbrainz_title),
-            description = context.getString(R.string.search_index_listenbrainz_desc),
-            keywords = listOf("listenbrainz", "scrobble", "tracking", "labs"),
-            icon = MaterialSymbolIcon("graphic_eq"),
-            route = SettingsRoutes.LABS,
-            parentScreen = context.getString(R.string.settings_labs),
-            settingKey = "listenbrainz_scrobble"
-        ))
-        add(SearchableSettingItem(
-            id = "librefm_scrobble",
-            title = context.getString(R.string.search_index_librefm_title),
-            description = context.getString(R.string.search_index_librefm_desc),
-            keywords = listOf("librefm", "libre.fm", "scrobble", "gnu fm", "labs"),
-            icon = MaterialSymbolIcon("radio"),
-            route = SettingsRoutes.LABS,
-            parentScreen = context.getString(R.string.settings_labs),
-            settingKey = "librefm_scrobble"
-        ))
-        add(SearchableSettingItem(
-            id = "maloja_scrobble",
-            title = context.getString(R.string.search_index_maloja_title),
-            description = context.getString(R.string.search_index_maloja_desc),
-            keywords = listOf("maloja", "self-hosted", "scrobble", "server", "labs"),
-            icon = MaterialSymbolIcon("dns"),
-            route = SettingsRoutes.LABS,
-            parentScreen = context.getString(R.string.settings_labs),
-            settingKey = "maloja_scrobble"
-        ))
-        if (chromahub.rhythm.app.infrastructure.network.presence.DiscordPresenceFactory.isSupported()) {
+                                if (chromahub.rhythm.app.infrastructure.network.presence.DiscordPresenceFactory.isSupported()) {
             add(SearchableSettingItem(
                 id = "discord_rpc_enabled",
                 title = context.getString(R.string.search_index_discord_title),
@@ -1308,76 +1278,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             parentScreen = context.getString(R.string.settings_section_storage_data)
         ))
         
-        // Updates & Info Section
-        add(SearchableSettingItem(
-            id = "updates",
-            title = context.getString(R.string.settings_updates_title),
-            description = context.getString(R.string.settings_updates_desc),
-            keywords = listOf("update", "check update", "new version", "download", "changelog", "auto update"),
-            icon = RhythmIcons.Update,
-            route = SettingsRoutes.UPDATES,
-            parentScreen = context.getString(R.string.settings_section_updates_info),
-            settingKey = "updatesEnabled"
-        ))
-        add(SearchableSettingItem(
-            id = "updates_interval",
-            title = context.getString(R.string.updates_check_interval_title),
-            description = context.getString(R.string.onboarding_check_interval_desc),
-            keywords = listOf("update interval", "check frequency", "hourly", "daily", "weekly", "polling schedule"),
-            icon = RhythmIcons.AccessTime,
-            route = SettingsRoutes.UPDATES,
-            parentScreen = context.getString(R.string.settings_updates_title),
-            settingKey = "updateCheckIntervalHours"
-        ))
-        add(SearchableSettingItem(
-            id = "updates_channel",
-            title = context.getString(R.string.updates_channel_title),
-            description = context.getString(R.string.updates_channel_desc),
-            keywords = listOf("update channel", "stable", "beta", "nightly", "release channel"),
-            icon = MaterialSymbolIcon("autorenew"),
-            route = SettingsRoutes.UPDATES,
-            parentScreen = context.getString(R.string.settings_updates_title),
-            settingKey = "updateChannel"
-        ))
-        add(SearchableSettingItem(
-            id = "updates_enable",
-            title = context.getString(R.string.updates_enable_updates),
-            description = context.getString(R.string.settings_updates_enable_desc),
-            keywords = listOf("update", "enable", "disable", "toggle", "switch"),
-            icon = RhythmIcons.Update,
-            route = SettingsRoutes.UPDATES,
-            parentScreen = context.getString(R.string.settings_updates_title),
-            settingKey = "updatesEnabled"
-        ))
-        add(SearchableSettingItem(
-            id = "updates_auto_check",
-            title = context.getString(R.string.updates_enable_auto_check),
-            description = context.getString(R.string.settings_updates_auto_check_desc),
-            keywords = listOf("update", "auto check", "automatic", "background"),
-            icon = MaterialSymbolIcon("sync"),
-            route = SettingsRoutes.UPDATES,
-            parentScreen = context.getString(R.string.settings_updates_title),
-            settingKey = "autoCheckForUpdates"
-        ))
-        add(SearchableSettingItem(
-            id = "updates_manual_check",
-            title = context.getString(R.string.updates_manual_check),
-            description = context.getString(R.string.settings_updates_manual_check_desc),
-            keywords = listOf("update", "check now", "manual", "refresh"),
-            icon = MaterialSymbolIcon("refresh"),
-            route = SettingsRoutes.UPDATES,
-            parentScreen = context.getString(R.string.settings_updates_title)
-        ))
-        add(SearchableSettingItem(
-            id = "updates_source",
-            title = context.getString(R.string.updates_source_title),
-            description = context.getString(R.string.updates_source_desc),
-            keywords = listOf("update source", "github", "fdroid", "installed", "apk", "download source"),
-            icon = MaterialSymbolIcon("cloud_download"),
-            route = SettingsRoutes.UPDATES,
-            parentScreen = context.getString(R.string.settings_updates_title),
-            settingKey = "updateSource"
-        ))
         add(SearchableSettingItem(
             id = "about",
             title = context.getString(R.string.settings_about_title),

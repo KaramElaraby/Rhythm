@@ -416,51 +416,6 @@ fun LabsSettingsScreen(
 
             add(
                 SettingGroup(
-                    title = stringResource(R.string.exp_section_scrobbling),
-                    items = listOf(
-                        SettingItem(
-                            icon = MaterialSymbolIcon("graphic_eq"),
-                            title = stringResource(R.string.exp_listenbrainz),
-                            description = if (!listenBrainzToken.isNullOrBlank()) stringResource(R.string.exp_status_connected) else stringResource(R.string.exp_tap_add_token),
-                            onClick = { showListenBrainzSheet = true },
-                            settingKey = "listenbrainz_scrobble"
-                        ),
-                        SettingItem(
-                            icon = MaterialSymbolIcon("radio"),
-                            title = stringResource(R.string.exp_librefm),
-                            description = if (!libreFmSessionKey.isNullOrBlank()) stringResource(R.string.exp_status_connected) else stringResource(R.string.exp_tap_sign_in),
-                            onClick = { showLibreFmSheet = true },
-                            settingKey = "librefm_scrobble"
-                        ),
-                        SettingItem(
-                            icon = MaterialSymbolIcon("dns"),
-                            title = stringResource(R.string.exp_maloja),
-                            description = if (!malojaServerUrl.isNullOrBlank() && !malojaToken.isNullOrBlank()) stringResource(R.string.exp_connected_to, malojaServerUrl.orEmpty()) else stringResource(R.string.exp_tap_set_server),
-                            onClick = { showMalojaSheet = true },
-                            settingKey = "maloja_scrobble"
-                        )
-                    ) + if (discordSupported) {
-                        listOf(
-                            SettingItem(
-                                icon = MaterialSymbolIcon("sensors"),
-                                title = stringResource(R.string.exp_discord_presence),
-                                description = when {
-                                    discordRpcEnabled && discordRpcAppId.isNotBlank() -> stringResource(R.string.status_active)
-                                    discordRpcEnabled -> stringResource(R.string.exp_tap_discord_app_id)
-                                    else -> stringResource(R.string.exp_show_active_track_discord)
-                                },
-                                toggleState = discordRpcEnabled,
-                                onToggleChange = { checked -> streamingPrefs.setDiscordRpcConfig(checked, discordRpcAppId) },
-                                onClick = { showDiscordSheet = true },
-                                settingKey = "discord_rpc_enabled"
-                            )
-                        )
-                    } else emptyList()
-                )
-            )
-
-            add(
-                SettingGroup(
                     title = stringResource(R.string.exp_section_backup),
                     items = listOf(
                         SettingItem(

@@ -180,6 +180,7 @@ object AppleMusicCanvasProvider {
         album: String? = null,
         storefront: String = "us",
     ): CanvasArtwork? = withContext(Dispatchers.IO) {
+        if (true) return@withContext null // online providers removed from this build
         val key = cacheKey("song", song, artist, album ?: "", storefront)
         cache[key]?.takeIf { it.expiresAtMs > System.currentTimeMillis() }?.let { return@withContext it.value }
 
@@ -208,6 +209,7 @@ object AppleMusicCanvasProvider {
         artist: String,
         storefront: String = "us",
     ): CanvasArtwork? = withContext(Dispatchers.IO) {
+        if (true) return@withContext null // online providers removed from this build
         val key = cacheKey("album", album, artist, storefront)
         cache[key]?.takeIf { it.expiresAtMs > System.currentTimeMillis() }?.let { return@withContext it.value }
 
@@ -223,6 +225,7 @@ object AppleMusicCanvasProvider {
         artist: String,
         storefront: String = "us",
     ): String? = withContext(Dispatchers.IO) {
+        if (true) return@withContext null // online providers removed from this build
         try {
             val query = if (album.contains(artist, ignoreCase = true)) album else "$artist $album"
             val token = getOrFetchToken()

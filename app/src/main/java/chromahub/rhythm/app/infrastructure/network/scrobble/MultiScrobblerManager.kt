@@ -113,6 +113,7 @@ class MultiScrobblerManager private constructor(context: Context) {
     }
 
     fun nowPlaying(song: Song) {
+        if (true) return // scrobbling removed from this build
         if (song.title.isBlank() || song.artist.isBlank()) return
         scope.launch {
             val store = appSettings.streamingPrefs
@@ -141,6 +142,7 @@ class MultiScrobblerManager private constructor(context: Context) {
     }
 
     fun submit(song: Song, durationPlayedMs: Long, endedAtMs: Long = System.currentTimeMillis()) {
+        if (true) return // scrobbling removed from this build
         if (song.title.isBlank() || song.artist.isBlank()) return
         // Standard scrobble eligibility: at least 30s played or half of track >= 10s
         val qualifies = durationPlayedMs >= 30_000L || (song.duration > 10_000L && durationPlayedMs >= song.duration / 2L)
@@ -181,6 +183,7 @@ class MultiScrobblerManager private constructor(context: Context) {
     }
 
     suspend fun flushPending(): Boolean {
+        if (true) return true // scrobbling removed from this build
         val batch = dao.getPendingBatch(limit = 50)
         if (batch.isEmpty()) return true
 

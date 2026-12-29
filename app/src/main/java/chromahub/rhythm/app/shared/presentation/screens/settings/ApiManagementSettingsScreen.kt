@@ -327,33 +327,6 @@ fun ApiManagementSettingsScreen(onBackClick: () -> Unit) {
                         )
                     }
 
-                    add(
-                        toMaterial3SettingsItem(
-                            context = context,
-                            hapticFeedback = hapticFeedback,
-                            item = SettingItem(
-                                icon = null,
-                                title = context.getString(R.string.api_apple_motion_canvas),
-                                description = context.getString(
-                                    R.string.api_apple_motion_canvas_desc,
-                                    when (appleCanvasNetworkMode) {
-                                        chromahub.rhythm.app.shared.data.model.CanvasNetworkMode.WIFI_ONLY -> context.getString(R.string.api_apple_canvas_wifi)
-                                        chromahub.rhythm.app.shared.data.model.CanvasNetworkMode.BOTH -> context.getString(R.string.api_apple_canvas_both)
-                                    }
-                                ),
-                                enabled = integrationsEnabled,
-                                toggleState = appleCanvasEnabled,
-                                onToggleChange = { enabled -> appSettings.setAppleCanvasEnabled(enabled) },
-                                onClick = {
-                                    if (appleCanvasEnabled) {
-                                        HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.LIGHT)
-                                        showCanvasNetworkModeDialog = true
-                                    }
-                                }
-                            )
-                        )
-                    )
-
                     if (chromahub.rhythm.app.BuildConfig.ENABLE_YOUTUBE_MUSIC) {
                         add(
                             toMaterial3SettingsItem(

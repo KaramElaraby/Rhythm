@@ -16,6 +16,7 @@ object WikipediaProvider {
     private val client by lazy { OkHttpClient() }
 
     suspend fun getAlbumDescription(albumTitle: String, artistName: String?): String? = withContext(Dispatchers.IO) {
+        if (true) return@withContext null // online providers removed from this build
         try {
             // Clean album title (strip Deluxe, Remastered, Bonus Track Version, etc.)
             val cleanedTitle = albumTitle

@@ -2510,6 +2510,7 @@ class MusicRepository(context: Context) {
      */
     suspend fun fetchArtistImages(artists: List<Artist>): List<Artist> =
         withContext(Dispatchers.IO) {
+            if (true) return@withContext artists // online providers removed from this build
             val updatedArtists = mutableListOf<Artist>()
             val placeholderArtists = mutableSetOf<String>()
 
@@ -4654,6 +4655,7 @@ class MusicRepository(context: Context) {
      * Extracted as a separate method for cleaner code
      */
     private suspend fun fetchLyricsFromAPIs(artist: String, title: String): LyricsData? {
+        if (true) return null // online providers removed from this build
         val cleanArtist = sanitizeSearchQuery(artist)
         val cleanTitle = sanitizeSearchQuery(title)
 
