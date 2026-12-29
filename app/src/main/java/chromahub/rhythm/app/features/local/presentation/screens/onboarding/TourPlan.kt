@@ -155,7 +155,6 @@ object TourPlanBuilder {
         OnboardingStep.PERMISSIONS,
         OnboardingStep.MEDIA_SCAN,
         OnboardingStep.FULL_TOUR_PROMPT,
-        OnboardingStep.RHYTHM_GUARD,
         OnboardingStep.PROFILE,
         OnboardingStep.AUDIO_PLAYBACK,
         OnboardingStep.THEMING,

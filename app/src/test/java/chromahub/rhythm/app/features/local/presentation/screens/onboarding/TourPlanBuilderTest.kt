@@ -72,7 +72,6 @@ class TourPlanBuilderTest {
                 OnboardingStep.PERMISSIONS,
                 OnboardingStep.MEDIA_SCAN,
                 OnboardingStep.FULL_TOUR_PROMPT,
-                OnboardingStep.RHYTHM_GUARD,
                 OnboardingStep.PROFILE,
                 OnboardingStep.AUDIO_PLAYBACK,
                 OnboardingStep.THEMING,
@@ -91,7 +90,6 @@ class TourPlanBuilderTest {
                 OnboardingStep.PERMISSIONS,
                 OnboardingStep.MEDIA_SCAN,
                 OnboardingStep.FULL_TOUR_PROMPT,
-                OnboardingStep.RHYTHM_GUARD,
                 OnboardingStep.SETUP_FINISHED
             ),
             steps(path = TourPath.EXPRESS)
@@ -283,16 +281,6 @@ class TourPlanBuilderTest {
             OnboardingStep.LIBRARY_SETUP,
             OnboardingStep.BACKUP_RESTORE
         ).forEach { assertFalse("should not show $it", plan.contains(it)) }
-    }
-
-    @Test
-    fun `hearing safety is never optional`() {
-        listOf(TourPath.EXPRESS, TourPath.GUIDED, TourPath.COMPLETE).forEach { path ->
-            assertTrue(
-                "$path dropped hearing safety",
-                steps(path = path).contains(OnboardingStep.RHYTHM_GUARD)
-            )
-        }
     }
 
     @Test

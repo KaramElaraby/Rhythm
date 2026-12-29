@@ -595,14 +595,6 @@ fun OnboardingScreen(
                                         nextButton = tabletNextButton
                                     )
                                 }
-                                OnboardingStep.RHYTHM_GUARD -> {
-                                    EnhancedRhythmGuardContent(
-                                        appSettings = appSettings,
-                                        isTablet = isTablet,
-                                        backButton = tabletBackButton,
-                                        nextButton = tabletNextButton
-                                    )
-                                }
                                 OnboardingStep.BACKUP_RESTORE -> {
                                     EnhancedBackupRestoreContent(
                                         onNextStep = onNextStep,
@@ -4751,278 +4743,6 @@ fun OnboardingDropdownOption(
 }
 
 @Composable
-fun EnhancedRhythmGuardContent(
-    appSettings: AppSettings,
-    isTablet: Boolean = false,
-    backButton: @Composable (() -> Unit)? = null,
-    nextButton: @Composable () -> Unit
-) {
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
-    val scrollState = rememberScrollState()
-
-    val rhythmGuardMode by appSettings.rhythmGuardMode.collectAsState()
-    val rhythmGuardAge by appSettings.rhythmGuardAge.collectAsState()
-    val rhythmGuardEnabled = rhythmGuardMode != AppSettings.RHYTHM_GUARD_MODE_OFF
-
-    fun setMode(mode: String) {
-        HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-        appSettings.setRhythmGuardMode(mode)
-    }
-
-    @Composable
-    fun ModeSelectionCard() {
-        val modeItems = buildList {
-            add(
-                Material3SettingsItem(
-                    icon = RhythmIcons.Security,
-                    title = { Text(context.getString(R.string.settings_rhythm_guard)) },
-                    description = { Text(context.getString(R.string.settings_rhythm_guard_mode_desc)) },
-                    trailingContent = {
-                        OnboardingAnimatedSwitch(
-                            checked = rhythmGuardEnabled,
-                            onCheckedChange = { enabled ->
-                                setMode(if (enabled) AppSettings.RHYTHM_GUARD_MODE_AUTO else AppSettings.RHYTHM_GUARD_MODE_OFF)
-                            }
-                        )
-                    },
-                    onClick = {
-                        setMode(
-                            if (rhythmGuardEnabled) AppSettings.RHYTHM_GUARD_MODE_OFF
-                            else AppSettings.RHYTHM_GUARD_MODE_AUTO
-                        )
-                    }
-                )
-            )
-
-            if (rhythmGuardEnabled) {
-                add(
-                    Material3SettingsItem(
-                        icon = RhythmIcons.Tune,
-                        title = { Text(context.getString(R.string.onboarding_rhythm_guard_mode_title)) },
-                        description = {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Text(
-                                    text = context.getString(R.string.settings_rhythm_guard_mode_desc),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                ExpressiveButtonGroup(
-                                    items = listOf(
-                                        context.getString(R.string.settings_rhythm_guard_mode_auto),
-                                        context.getString(R.string.settings_rhythm_guard_mode_manual)
-                                    ),
-                                    selectedIndex = if (rhythmGuardMode == AppSettings.RHYTHM_GUARD_MODE_MANUAL) 1 else 0,
-                                    onItemClick = { index ->
-                                        when (index) {
-                                            0 -> setMode(AppSettings.RHYTHM_GUARD_MODE_AUTO)
-                                            else -> setMode(AppSettings.RHYTHM_GUARD_MODE_MANUAL)
-                                        }
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                        }
-                    )
-                )
-            }
-
-            add(
-                Material3SettingsItem(
-                    icon = MaterialSymbolIcon("cake", filled = true),
-                    title = { Text(context.getString(R.string.settings_rhythm_guard_age_search_title)) },
-                    description = {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.surfaceHighest
-                                ) {
-                                    IconButton(onClick = { appSettings.setRhythmGuardAge((rhythmGuardAge - 1).coerceAtLeast(8)) }) {
-                                        Icon(imageVector = RhythmIcons.Remove, contentDescription = null)
-                                    }
-                                }
-                                Text(
-                                    text = rhythmGuardAge.toString(),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.surfaceHighest
-                                ) {
-                                    IconButton(onClick = { appSettings.setRhythmGuardAge((rhythmGuardAge + 1).coerceAtMost(80)) }) {
-                                        Icon(imageVector = RhythmIcons.Add, contentDescription = null)
-                                    }
-                                }
-                            }
-                            Text(
-                                text = context.getString(R.string.onboarding_rhythm_guard_age_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                )
-            )
-        }
-
-        Material3SettingsGroup(
-            items = modeItems,
-            containerColor = MaterialTheme.colorScheme.surface
-        )
-    }
-
-    if (isTablet) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(scrollState)
-                .padding(vertical = 32.dp),
-            horizontalArrangement = Arrangement.spacedBy(32.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Column(
-                horizontalAlignment = Alignment.Start,
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                AnimatedVisibility(visible = true, enter = scaleIn() + fadeIn()) {
-                    OnboardingStepHeaderIcon(
-                        imageVector = RhythmIcons.Security,
-                        tint = MaterialTheme.colorScheme.primary,
-                        iconSize = 72.dp
-                    )
-                }
-
-                Text(
-                    text = context.getString(R.string.onboarding_rhythm_guard_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-
-                Text(
-                    text = context.getString(R.string.onboarding_rhythm_guard_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.84f)
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        OnboardingTipItem(
-                            icon = RhythmIcons.CheckCircle,
-                            text = context.getString(R.string.onboarding_rhythm_guard_tip_1)
-                        )
-                        OnboardingTipItem(
-                            icon = RhythmIcons.Tune,
-                            text = context.getString(R.string.onboarding_rhythm_guard_tip_3)
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    backButton?.invoke()
-                    nextButton()
-                }
-            }
-
-            Column(
-                horizontalAlignment = Alignment.Start,
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                ModeSelectionCard()
-            }
-        }
-    } else {
-        Column(
-            horizontalAlignment = Alignment.Start,
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(scrollState)
-        ) {
-            AnimatedVisibility(visible = true, enter = scaleIn() + fadeIn()) {
-                OnboardingStepHeaderIcon(
-                    imageVector = RhythmIcons.Security,
-                    tint = MaterialTheme.colorScheme.primary,
-                    iconSize = 56.dp
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = context.getString(R.string.onboarding_rhythm_guard_title),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-
-            Text(
-                text = context.getString(R.string.onboarding_rhythm_guard_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
-
-            ModeSelectionCard()
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.84f)
-                )
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    OnboardingTipItem(
-                        icon = RhythmIcons.CheckCircle,
-                        text = context.getString(R.string.onboarding_rhythm_guard_tip_1)
-                    )
-                    OnboardingTipItem(
-                        icon = RhythmIcons.Tune,
-                        text = context.getString(R.string.onboarding_rhythm_guard_tip_3)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-}
-
-@Composable
 fun EnhancedFullTourPromptContent(
     selectedPath: TourPath?,
     onSelectPath: (TourPath) -> Unit,
@@ -7142,7 +6862,6 @@ private fun SetupOverviewCard(appSettings: AppSettings) {
     val streamingService by appSettings.streamingService.collectAsState()
     val initialMediaScanCompleted by appSettings.initialMediaScanCompleted.collectAsState()
     val colorSource by appSettings.colorSource.collectAsState()
-    val rhythmGuardMode by appSettings.rhythmGuardMode.collectAsState()
     val autoBackupEnabled by appSettings.autoBackupEnabled.collectAsState()
 
     val isLocal = appMode != "STREAMING"
@@ -7152,11 +6871,6 @@ private fun SetupOverviewCard(appSettings: AppSettings) {
         colorSource.contains("ALBUM", ignoreCase = true) ->
             context.getString(R.string.onboarding_overview_look_album)
         else -> context.getString(R.string.onboarding_overview_look_custom)
-    }
-    val guardLabel = when (rhythmGuardMode) {
-        "AUTO" -> context.getString(R.string.onboarding_overview_guard_auto)
-        "MANUAL" -> context.getString(R.string.onboarding_overview_guard_manual)
-        else -> context.getString(R.string.onboarding_overview_guard_off)
     }
 
     @Composable
@@ -7192,14 +6906,6 @@ private fun SetupOverviewCard(appSettings: AppSettings) {
                 title = { Text(context.getString(R.string.onboarding_overview_look_title)) },
                 description = { Text(lookLabel) },
                 trailingContent = { DoneIcon(colorSource != "MONET") }
-            )
-        )
-        add(
-            Material3SettingsItem(
-                icon = RhythmIcons.Security,
-                title = { Text(context.getString(R.string.onboarding_overview_guard_title)) },
-                description = { Text(guardLabel) },
-                trailingContent = { DoneIcon(rhythmGuardMode != "OFF") }
             )
         )
         if (isLocal) {

@@ -15,12 +15,6 @@ internal object ServiceIdlePolicy {
 
     fun shouldRunPlaybackMonitor(isPlaying: Boolean): Boolean = isPlaying
 
-    fun shouldEvaluateRhythmGuard(
-        isPlaying: Boolean,
-        rhythmGuardMode: String,
-        offMode: String
-    ): Boolean = isPlaying && rhythmGuardMode != offMode
-
     fun shouldScheduleIdleShutdown(
         isPlaying: Boolean,
         playWhenReady: Boolean

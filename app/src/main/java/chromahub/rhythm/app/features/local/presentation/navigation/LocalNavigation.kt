@@ -303,7 +303,6 @@ sealed class Screen(val route: String) {
     object TunerExternalPlayerCustomization : Screen("tuner_external_player_customization_settings")
     object TunerBatterySaver : Screen("tuner_battery_saver_settings")
     object TunerLibrarySettings : Screen("tuner_library_settings")
-    object TunerRhythmGuard : Screen("tuner_rhythm_guard_settings")
     object TunerLyrics : Screen("tuner_lyrics_settings")
     object TunerGestures : Screen("tuner_gestures_settings")
     object TunerWidget : Screen("tuner_widget_settings")
@@ -2196,9 +2195,6 @@ private fun LocalNavigationContent(
                             onNavigateToStats = {
                                 navigateToTopLevel(Screen.RhythmStats.route)
                             },
-                            onNavigateToRhythmGuard = {
-                                navController.navigate(Screen.TunerRhythmGuard.route)
-                            },
                             onNavigateToReRhythm = {
                                 navController.navigate(Screen.ReRhythm.route)
                             },
@@ -2640,10 +2636,6 @@ private fun LocalNavigationContent(
 
                 composable(Screen.TunerLibrarySettings.route) {
                     LibrarySettingsScreen(onBackClick = navigateBackOrToSettings)
-                }
-
-                composable(Screen.TunerRhythmGuard.route) {
-                    RhythmGuardSettingsScreen(onBackClick = navigateBackOrToSettings)
                 }
 
                 composable(Screen.TunerLyrics.route) {

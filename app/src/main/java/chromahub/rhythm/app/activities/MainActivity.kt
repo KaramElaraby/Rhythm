@@ -1254,7 +1254,6 @@ class MainActivity : AppCompatActivity() {
             OnboardingStep.STREAMING_SERVICE_CHOICE -> "Streaming Service Choice"
             OnboardingStep.STREAMING_SETUP -> "Streaming Setup"
             OnboardingStep.PERMISSIONS -> "Permissions"
-            OnboardingStep.RHYTHM_GUARD -> "Rhythm Guard"
             OnboardingStep.UPDATER -> "Updates"
             OnboardingStep.FULL_TOUR_PROMPT -> "Setup Depth Choice"
             OnboardingStep.PROFILE -> "Setup Profile"

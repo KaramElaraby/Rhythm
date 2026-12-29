@@ -81,9 +81,6 @@ import chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository
 import chromahub.rhythm.app.shared.data.repository.StatsTimeRange
 import chromahub.rhythm.app.infrastructure.service.coordinator.AudioEffectsCoordinator
 import chromahub.rhythm.app.infrastructure.service.coordinator.NotificationActionHelper
-import chromahub.rhythm.app.infrastructure.service.coordinator.RhythmGuardController
-import chromahub.rhythm.app.shared.presentation.screens.settings.rhythmGuardFormatDurationFromMinutes
-import chromahub.rhythm.app.activities.RhythmGuardTimeoutActivity
 import androidx.core.net.toUri
 import chromahub.rhythm.app.shared.data.model.PlaybackQualityInfo
 import chromahub.rhythm.app.util.AudioQualityDetector
@@ -109,12 +106,6 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     // Track current custom layout state to avoid unnecessary updates
     private var lastShuffleState: Boolean? = null
     private var lastRepeatMode: Int? = null
-    @Volatile
-    private var rhythmGuardInFlightElapsedMs: Long = 0L
-    @Volatile
-    private var rhythmGuardLastTickMs: Long = 0L
-    @Volatile
-    private var rhythmGuardTrackedMediaId: String? = null
     private var lastFavoriteState: Boolean? = null
     private var lastWidgetSnapshotKey: String? = null
     private var lastHandledPlayerTransitionMediaId: String? = null
@@ -206,9 +197,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
         }
     }
 
-    private var wasPlayingBeforeTimeout = false
     private var playbackMonitorJob: Job? = null
-    private var rhythmGuardTimeoutResumeJob: Job? = null
     private var idleShutdownJob: Job? = null
 
     private val volumeChangeReceiver = object : BroadcastReceiver() {
@@ -216,7 +205,6 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
             if (intent?.action == "android.media.VOLUME_CHANGED_ACTION") {
                 val streamType = intent.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1)
                 if (streamType == AudioManager.STREAM_MUSIC) {
-                    checkAndClampVolumeForRhythmGuard()
                     checkAndPauseOnZeroSystemVolume()
                     extendSleepTimer()
                 }
@@ -345,39 +333,6 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
         } catch (e: Exception) {
             Log.e(TAG, "Error in checkAndPauseOnZeroSystemVolume", e)
         }
-    }
-
-    private val rhythmGuardController by lazy { RhythmGuardController(applicationContext, appSettings) }
-
-    private fun checkAndClampVolumeForRhythmGuard() {
-        if (::appSettings.isInitialized) {
-            rhythmGuardController.checkAndClampVolumeIfEnabled()
-        }
-    }
-
-    private fun isSpeakerOutputActive(audioManager: AudioManager): Boolean =
-        rhythmGuardController.isSpeakerOutputActive(audioManager)
-
-    private fun showRhythmGuardAlertNotification(title: String, text: String, riskLevel: String) {
-        rhythmGuardController.showAlertNotification(title, text, riskLevel)
-    }
-
-    private fun showRhythmGuardTimerNotification(title: String, text: String, remainingSeconds: Long, totalSeconds: Long) {
-        rhythmGuardController.showTimerNotification(title, text, remainingSeconds, totalSeconds)
-    }
-
-    private fun ensureRhythmGuardNotificationChannels(notificationManager: NotificationManager) {
-        rhythmGuardController.ensureChannels(notificationManager)
-    }
-
-    private fun cancelRhythmGuardTimerNotification() {
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.cancel(1302)
-    }
-
-    private fun cancelRhythmGuardAlertNotification() {
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.cancel(1301)
     }
 
 
@@ -744,7 +699,6 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
             if (::player.isInitialized && player.isPlaying) {
                 startPlaybackMonitorLoop()
             } else {
-                scheduleRhythmGuardTimeoutResumeIfNeeded()
                 scheduleIdleShutdownIfNeeded()
             }
 
@@ -763,17 +717,9 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
         }
     }
     
-    private suspend fun computeTodayListeningMinutes(): Int {
-        val statsRepository = PlaybackStatsRepository.getInstance(applicationContext)
-        val todaySummary = runCatching {
-            statsRepository.loadSummary(StatsTimeRange.TODAY)
-        }.getOrNull()
-        val dbDurationMs = todaySummary?.totalDurationMs ?: 0L
-        val totalMs = dbDurationMs + rhythmGuardInFlightElapsedMs
-        return (totalMs / 60000L).toInt().coerceAtLeast(0)
-    }
+    private var lastStreamHealthMediaId: String? = null
 
-    private fun sampleStreamHealthAndGuardTick(
+    private fun sampleStreamHealthAndTick(
         isPlaying: Boolean,
         nowElapsed: Long = android.os.SystemClock.elapsedRealtime()
     ) {
@@ -781,124 +727,13 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
         val mediaId = player.currentMediaItem?.mediaId
         val pos = player.currentPosition
         if (::rhythmPlayerEngine.isInitialized) {
-            if (mediaId != rhythmGuardTrackedMediaId) {
+            if (mediaId != lastStreamHealthMediaId) {
+                lastStreamHealthMediaId = mediaId
                 rhythmPlayerEngine.resetStreamHealth()
             }
             rhythmPlayerEngine.sampleStreamHealth(pos, nowElapsed, isPlaying)
             val (driftPpm, glitchCount) = rhythmPlayerEngine.getStreamHealthSnapshot()
             _streamHealthSnapshot.value = StreamHealthSnapshot(driftPpm, glitchCount)
-        }
-        if (mediaId != rhythmGuardTrackedMediaId) {
-            rhythmGuardTrackedMediaId = mediaId
-            rhythmGuardInFlightElapsedMs = 0L
-            rhythmGuardLastTickMs = if (isPlaying) nowElapsed else 0L
-        } else {
-            val prevTick = rhythmGuardLastTickMs
-            if (prevTick > 0L) {
-                val delta = (nowElapsed - prevTick).coerceIn(0L, 15_000L)
-                rhythmGuardInFlightElapsedMs += delta
-            }
-            rhythmGuardLastTickMs = if (isPlaying) nowElapsed else 0L
-        }
-    }
-
-    private suspend fun evaluateRhythmGuardDuringPlayback() {
-        val mode = appSettings.rhythmGuardMode.value
-        if (!ServiceIdlePolicy.shouldEvaluateRhythmGuard(true, mode, AppSettings.RHYTHM_GUARD_MODE_OFF)) {
-            return
-        }
-        val now = System.currentTimeMillis()
-        val timeoutUntil = appSettings.rhythmGuardTimeoutUntilMs.value
-        val cooldownUntil = appSettings.rhythmGuardTimeoutCooldownUntilMs.value
-        if (timeoutUntil > 0L && now >= timeoutUntil && cooldownUntil <= 0L) {
-            val cooldownMinutes = appSettings.rhythmGuardPostTimeoutCooldownMinutes.value.coerceIn(1, 60)
-            val cooldownUntilMs = now + cooldownMinutes.toLong() * 60_000L
-            val currentMinutes = computeTodayListeningMinutes()
-            appSettings.setRhythmGuardTimeoutCooldownWithLimit(cooldownUntilMs, currentMinutes + 15)
-            appSettings.clearRhythmGuardListeningTimeout()
-            cancelRhythmGuardTimerNotification()
-        } else if (now < timeoutUntil) {
-            wasPlayingBeforeTimeout = true
-            player.pause()
-        } else if (now >= cooldownUntil) {
-            if (cooldownUntil > 0L) {
-                appSettings.clearRhythmGuardTimeoutCooldown()
-            }
-            val age = appSettings.rhythmGuardAge.value
-            val policy = appSettings.getRhythmGuardPolicy(age)
-            val alertThresholdMinutes = appSettings.rhythmGuardAlertThresholdMinutes.value
-            val effectiveLimitMinutes = if (mode == AppSettings.RHYTHM_GUARD_MODE_AUTO) {
-                policy.recommendedDailyMinutes
-            } else if (alertThresholdMinutes > 0) {
-                alertThresholdMinutes
-            } else {
-                policy.recommendedDailyMinutes
-            }
-
-            val currentMinutes = computeTodayListeningMinutes()
-            if (currentMinutes <= effectiveLimitMinutes && appSettings.rhythmGuardNextAllowedLimitMinutes.value != 0) {
-                appSettings.setRhythmGuardNextAllowedLimitMinutes(0)
-            }
-
-            val nextAllowedLimit = appSettings.rhythmGuardNextAllowedLimitMinutes.value
-            val activeLimit = if (nextAllowedLimit > effectiveLimitMinutes) {
-                nextAllowedLimit
-            } else {
-                effectiveLimitMinutes
-            }
-
-            if (currentMinutes > activeLimit) {
-                val breakResumeMinutes = appSettings.rhythmGuardBreakResumeMinutes.value.coerceIn(1, 180)
-                val newTimeoutUntilMs = now + breakResumeMinutes * 60_000L
-                val formattedToday = rhythmGuardFormatDurationFromMinutes(currentMinutes)
-                val formattedLimit = rhythmGuardFormatDurationFromMinutes(effectiveLimitMinutes)
-                val timeoutReason = getString(
-                    chromahub.rhythm.app.R.string.settings_rhythm_guard_timeout_reason_auto,
-                    formattedToday,
-                    formattedLimit
-                )
-
-                appSettings.setRhythmGuardListeningTimeout(
-                    untilEpochMs = newTimeoutUntilMs,
-                    reason = timeoutReason,
-                    startedAtEpochMs = now
-                )
-
-                if (appSettings.rhythmGuardAlertNotificationsEnabled.value) {
-                    showRhythmGuardAlertNotification(
-                        title = getString(chromahub.rhythm.app.R.string.settings_rhythm_guard_notification_alert_title),
-                        text = timeoutReason,
-                        riskLevel = "HIGH"
-                    )
-                }
-
-                if (appSettings.rhythmGuardTimerNotificationsEnabled.value) {
-                    showRhythmGuardTimerNotification(
-                        title = getString(chromahub.rhythm.app.R.string.settings_rhythm_guard_notification_timer_active_title),
-                        text = getString(
-                            chromahub.rhythm.app.R.string.settings_rhythm_guard_notification_timer_active_text,
-                            rhythmGuardFormatDurationFromMinutes(breakResumeMinutes)
-                        ),
-                        remainingSeconds = breakResumeMinutes.toLong() * 60L,
-                        totalSeconds = breakResumeMinutes.toLong() * 60L
-                    )
-                }
-
-                if (player.isPlaying) {
-                    wasPlayingBeforeTimeout = true
-                    player.pause()
-                }
-                try {
-                    RhythmGuardTimeoutActivity.start(
-                        context = applicationContext,
-                        reason = timeoutReason,
-                        timeoutUntilMs = newTimeoutUntilMs,
-                        timeoutStartedAtMs = now
-                    )
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to start RhythmGuardTimeoutActivity from background", e)
-                }
-            }
         }
     }
 
@@ -908,8 +743,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
         playbackMonitorJob = serviceScope.launch {
             while (isActive && ::player.isInitialized && ServiceIdlePolicy.shouldRunPlaybackMonitor(player.isPlaying)) {
                 try {
-                    sampleStreamHealthAndGuardTick(isPlaying = true)
-                    evaluateRhythmGuardDuringPlayback()
+                    sampleStreamHealthAndTick(isPlaying = true)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -924,35 +758,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
         playbackMonitorJob?.cancel()
         playbackMonitorJob = null
         if (::player.isInitialized) {
-            sampleStreamHealthAndGuardTick(isPlaying = false)
-        }
-    }
-
-    private fun scheduleRhythmGuardTimeoutResumeIfNeeded() {
-        rhythmGuardTimeoutResumeJob?.cancel()
-        if (!wasPlayingBeforeTimeout) return
-        if (appSettings.rhythmGuardMode.value == AppSettings.RHYTHM_GUARD_MODE_OFF) return
-        val timeoutUntil = appSettings.rhythmGuardTimeoutUntilMs.value
-        val now = System.currentTimeMillis()
-        if (timeoutUntil <= 0L) return
-        rhythmGuardTimeoutResumeJob = serviceScope.launch {
-            val waitMs = (timeoutUntil - now).coerceAtLeast(0L)
-            if (waitMs > 0L) delay(waitMs)
-            val currentTimeoutUntil = appSettings.rhythmGuardTimeoutUntilMs.value
-            val currentCooldownUntil = appSettings.rhythmGuardTimeoutCooldownUntilMs.value
-            val expiredNow = System.currentTimeMillis()
-            if (currentTimeoutUntil > 0L && expiredNow >= currentTimeoutUntil && currentCooldownUntil <= 0L) {
-                val cooldownMinutes = appSettings.rhythmGuardPostTimeoutCooldownMinutes.value.coerceIn(1, 60)
-                val cooldownUntilMs = expiredNow + cooldownMinutes.toLong() * 60_000L
-                val currentMinutes = computeTodayListeningMinutes()
-                appSettings.setRhythmGuardTimeoutCooldownWithLimit(cooldownUntilMs, currentMinutes + 15)
-                appSettings.clearRhythmGuardListeningTimeout()
-                cancelRhythmGuardTimerNotification()
-                if (wasPlayingBeforeTimeout && ::player.isInitialized) {
-                    wasPlayingBeforeTimeout = false
-                    player.play()
-                }
-            }
+            sampleStreamHealthAndTick(isPlaying = false)
         }
     }
 
@@ -1246,16 +1052,6 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 if (playWhenReady) {
                     cancelIdleShutdown()
-                    val now = System.currentTimeMillis()
-                    if (appSettings.rhythmGuardTimeoutUntilMs.value > now) {
-                        Log.d(TAG, "Blocking player start due to active Rhythm Guard timeout")
-                        try {
-                            // Force pause to prevent playback
-                            player.pause()
-                        } catch (e: Exception) {
-                            Log.w(TAG, "Failed to pause player while enforcing Rhythm Guard", e)
-                        }
-                    }
                 } else if (!player.isPlaying) {
                     scheduleIdleShutdownIfNeeded()
                 }
@@ -1273,12 +1069,10 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 )
                 if (isPlaying) {
                     cancelIdleShutdown()
-                    rhythmGuardTimeoutResumeJob?.cancel()
                     startPlaybackMonitorLoop()
                 } else {
                     stopPlaybackMonitorLoop()
                     statusBarLyricController?.clear()
-                    scheduleRhythmGuardTimeoutResumeIfNeeded()
                     if (!player.playWhenReady) {
                         scheduleIdleShutdownIfNeeded()
                     }
@@ -2718,12 +2512,6 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         // Use service-scoped coroutine to handle operations without blocking the main thread
         serviceScope.launch {
             try {
-                // Respect Rhythm Guard timeout: do not start external playback if a timeout is active
-                val now = System.currentTimeMillis()
-                if (appSettings.rhythmGuardTimeoutUntilMs.value > now) {
-                    Log.d(TAG, "Refusing to play external file due to active Rhythm Guard timeout: $uri")
-                    return@launch
-                }
                 // Check if we've seen this URI before (on main thread - quick cache lookup)
                 val cachedItem = externalUriCache[uri.toString()]
                 if (cachedItem != null) {
@@ -2863,7 +2651,6 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         equalizerVolumeGuardGeneration++
         SessionMarker.updateBreadcrumb(applicationContext, "service_destroyed")
         stopPlaybackMonitorLoop()
-        rhythmGuardTimeoutResumeJob?.cancel()
         idleShutdownJob?.cancel()
         (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.cancel(NOTIFICATION_ID)
         updateLayoutJob?.cancel()
@@ -3372,9 +3159,6 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     private fun handleActiveTrackChanged(mediaItem: MediaItem?, reason: Int) {
         val transitionMediaId = mediaItem?.mediaId
 
-        rhythmGuardInFlightElapsedMs = 0L
-        rhythmGuardTrackedMediaId = transitionMediaId
-        rhythmGuardLastTickMs = android.os.SystemClock.elapsedRealtime()
         if (::rhythmPlayerEngine.isInitialized) {
             rhythmPlayerEngine.resetStreamHealth()
         }

@@ -86,7 +86,7 @@ class BackupRestoreManager(
         backupData["selected_sections"] = mapOf(
             "general_settings" to effectiveSections.includeGeneralSettings,
             "library_data" to effectiveSections.includeLibraryData,
-            "stats_rhythm_guard" to effectiveSections.includeStatsAndRhythmGuard
+            "stats_rhythm_guard" to effectiveSections.includeStats
         )
 
         if (effectiveSections.includeLibraryData) {
@@ -128,10 +128,10 @@ class BackupRestoreManager(
             }
         }
 
-        if (effectiveSections.includeStatsAndRhythmGuard) {
+        if (effectiveSections.includeStats) {
             val statsData = mutableMapOf<String, Any?>()
             val statsTypes = mutableMapOf<String, String>()
-            allPrefs.filterKeys { appSettings.isStatsAndRhythmGuardBackupKey(it) }.forEach { (k, v) ->
+            allPrefs.filterKeys { appSettings.isStatsBackupKey(it) }.forEach { (k, v) ->
                 statsData[k] = v
                 statsTypes[k] = inferPreferenceType(v)
             }
@@ -246,14 +246,14 @@ class BackupRestoreManager(
 
             appSettings.prefs.edit {
                 preferences.forEach { (key, value) ->
-                    if (!appSettings.shouldIncludeKeyInBackupSections(key, sections) || appSettings.isRhythmGuardTransientRuntimeKey(key)) {
+                    if (!appSettings.shouldIncludeKeyInBackupSections(key, sections)) {
                         return@forEach
                     }
                     val originalType = preferencesTypes[key]
                     appSettings.applyBackupPreferenceValue(this, key, value, originalType)
                 }
 
-                if (sections.includeStatsAndRhythmGuard) {
+                if (sections.includeStats) {
                     val statsData = (backupData["stats_rhythm_guard_data"] as? Map<*, *>)
                         ?.mapNotNull { (k, v) -> (k as? String)?.let { it to v } }
                         ?.toMap() ?: emptyMap()
@@ -262,7 +262,7 @@ class BackupRestoreManager(
                         ?.toMap() ?: emptyMap()
 
                     statsData.forEach { (key, value) ->
-                        if (appSettings.isStatsAndRhythmGuardBackupKey(key) && !appSettings.isRhythmGuardTransientRuntimeKey(key)) {
+                        if (appSettings.isStatsBackupKey(key)) {
                             appSettings.applyBackupPreferenceValue(this, key, value, statsTypes[key] ?: preferencesTypes[key])
                         }
                     }
@@ -361,7 +361,7 @@ class BackupRestoreManager(
                 }
             }
 
-            if (sections.includeStatsAndRhythmGuard) {
+            if (sections.includeStats) {
                 val engagements = parseListJson<SongEngagementEntity>(backupData["song_engagements_data"] as? String)
                 val spans = parseListJson<ListeningSpanEntity>(backupData["listening_spans_data"] as? String)
                 if (engagements.isNotEmpty() || spans.isNotEmpty()) {

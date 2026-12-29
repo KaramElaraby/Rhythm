@@ -2682,26 +2682,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             settingKey = "updateNotificationsEnabled"
         ))
         add(SearchableSettingItem(
-            id = "notifications_rhythm_guard_alerts",
-            title = context.getString(R.string.settings_notifications_rhythm_guard_alerts),
-            description = context.getString(R.string.settings_notifications_rhythm_guard_alerts_desc),
-            keywords = listOf("rhythm guard", "safety alert", "hearing warning", "volume risk", "exposure alert"),
-            icon = RhythmIcons.Warning,
-            route = SettingsRoutes.NOTIFICATIONS,
-            parentScreen = context.getString(R.string.settings_notifications),
-            settingKey = "rhythmGuardAlertNotificationsEnabled"
-        ))
-        add(SearchableSettingItem(
-            id = "notifications_rhythm_guard_timers",
-            title = context.getString(R.string.settings_notifications_rhythm_guard_timers),
-            description = context.getString(R.string.settings_notifications_rhythm_guard_timers_desc),
-            keywords = listOf("rhythm guard timer", "break timer", "timeout", "resume countdown", "listening break"),
-            icon = MaterialSymbolIcon("timer"),
-            route = SettingsRoutes.NOTIFICATIONS,
-            parentScreen = context.getString(R.string.settings_notifications),
-            settingKey = "rhythmGuardTimerNotificationsEnabled"
-        ))
-        add(SearchableSettingItem(
             id = "notifications_rhythm_pulse",
             title = context.getString(R.string.settings_notifications_rhythm_pulse),
             description = context.getString(R.string.settings_notifications_rhythm_pulse_desc),

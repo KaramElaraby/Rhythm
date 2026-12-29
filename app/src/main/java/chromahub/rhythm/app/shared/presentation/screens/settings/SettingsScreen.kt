@@ -83,8 +83,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository
-import chromahub.rhythm.app.shared.presentation.navigation.RhythmGuardRiskLevel
-import chromahub.rhythm.app.shared.presentation.navigation.rhythmGuardResolveRiskLevel
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
@@ -191,9 +189,6 @@ object SettingsRoutes {
     const val RHYTHM_STATS = "rhythm_stats"
     const val EXPRESSIVE_SHAPES = "expressive_shapes_settings"
     const val LIBRARY_SETTINGS = "library_settings"
-    const val RHYTHM_GUARD = "rhythm_guard_settings"
-    @Deprecated("Use RHYTHM_GUARD")
-    const val RHYTHM_AURA = RHYTHM_GUARD
     const val GO_SETTINGS = "go_settings"
     const val BATTERY_SAVER = "battery_saver_settings"
     const val REPLAY_GAIN = "replay_gain_settings"
@@ -246,7 +241,6 @@ fun SettingsScreen(
     val showAlphabetBar by appSettings.showAlphabetBar.collectAsState()
     val showScrollToTop by appSettings.showScrollToTop.collectAsState()
     val appMode by appSettings.appMode.collectAsState()
-    val rhythmGuardMode by appSettings.rhythmGuardMode.collectAsState()
     val showSettingsSuggestions by appSettings.showSettingsSuggestions.collectAsState()
     val showKeyboardOnSearchOpen by appSettings.showKeyboardOnSearchOpen.collectAsState()
 
@@ -492,7 +486,6 @@ fun SettingsScreen(
                         item(key = "settings_suggestions") {
                             SettingsTipsRow(
                                 onNavigateTo = onNavigateTo,
-                                rhythmGuardMode = rhythmGuardMode,
                                 appMode = appMode,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1277,26 +1270,18 @@ data class SettingsTipData(
     val text: String,
     val route: String? = null,
     val isPrimary: Boolean = false,
-    val riskLevel: RhythmGuardRiskLevel? = null,
-    val fillProgress: Float? = null
 )
 
 @Composable
 fun SettingsTipsRow(
     onNavigateTo: (String) -> Unit,
-    rhythmGuardMode: String,
     appMode: String,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
 
-    var todayExposureMinutes by remember { mutableIntStateOf(0) }
-    var currentVolumePercent by remember { mutableIntStateOf(0) }
-    var currentRiskLevel by remember { mutableStateOf(RhythmGuardRiskLevel.LOW) }
 
     val appSettings = remember { chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(context) }
-    val limitMinutes by appSettings.rhythmGuardAlertThresholdMinutes.collectAsState()
-    val manualVolumeFloat by appSettings.rhythmGuardManualVolumeThreshold.collectAsState()
     val autoBackupEnabled by appSettings.autoBackupEnabled.collectAsState()
     val lastBackupTimestamp by appSettings.lastBackupTimestamp.collectAsState()
     val updatesEnabled by appSettings.updatesEnabled.collectAsState()
@@ -1315,40 +1300,8 @@ fun SettingsTipsRow(
     val manualLibraryScanOnly by appSettings.manualLibraryScanOnly.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    LaunchedEffect(limitMinutes, manualVolumeFloat, lifecycleOwner) {
-        val statsRepo = chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository.getInstance(context)
-        val audioManager = context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
-
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                val stats = statsRepo.loadSummary(chromahub.rhythm.app.shared.data.repository.StatsTimeRange.TODAY)
-                todayExposureMinutes = (stats.totalDurationMs / 60000).toInt()
-
-                val maxVol = audioManager.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
-                val currentVol = audioManager.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
-                val volumePercent = if (maxVol > 0) ((currentVol.toFloat() / maxVol) * 100).toInt() else 0
-                currentVolumePercent = volumePercent
-
-                val safeLimit = if (limitMinutes > 0) limitMinutes else 90
-                val safeThreshold = (manualVolumeFloat * 100).toInt().coerceAtLeast(1)
-
-                currentRiskLevel = chromahub.rhythm.app.shared.presentation.navigation.rhythmGuardResolveRiskLevel(
-                    currentVolumePercent = volumePercent,
-                    safeThresholdPercent = safeThreshold,
-                    exposureMinutes = todayExposureMinutes,
-                    exposureLimitMinutes = safeLimit
-                )
-                kotlinx.coroutines.delay(5000)
-            }
-        }
-    }
-
     val tips = remember(
-        rhythmGuardMode,
         appMode,
-        todayExposureMinutes,
-        currentVolumePercent,
-        currentRiskLevel,
         autoBackupEnabled,
         lastBackupTimestamp,
         updatesEnabled,
@@ -1370,27 +1323,6 @@ fun SettingsTipsRow(
         val hourOfDay = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
 
         buildList {
-            if (isLocalMode) {
-                val guardStatus = when (rhythmGuardMode) {
-                    "OFF" -> "Protection is off · $todayExposureMinutes min today at $currentVolumePercent% volume"
-                    "MANUAL" -> "Manual guard active · $todayExposureMinutes min today at $currentVolumePercent% volume"
-                    else -> "Auto guard active · $todayExposureMinutes min today at $currentVolumePercent% volume"
-                }
-                val safeLimit = if (limitMinutes > 0) limitMinutes else 90
-                val progress = (todayExposureMinutes.toFloat() / safeLimit.toFloat()).coerceIn(0.05f, 1f)
-                add(
-                    SettingsTipData(
-                        icon = RhythmIcons.Security,
-                        title = context.getString(R.string.settings_rhythm_guard),
-                        text = guardStatus,
-                        route = SettingsRoutes.RHYTHM_GUARD,
-                        isPrimary = true,
-                        riskLevel = if (rhythmGuardMode == "OFF") null else currentRiskLevel,
-                        fillProgress = if (rhythmGuardMode == "OFF") null else progress
-                    )
-                )
-            }
-
             if (isLocalMode && !autoBackupEnabled) {
                 val backupText = if (lastBackupTimestamp <= 0L) {
                     "No backup saved yet — enable auto backup to protect playlists and settings"
@@ -1687,15 +1619,6 @@ fun RowScope.SettingsTipCard(
         MaterialTheme.colorScheme.secondary
     }
 
-    // Use health status directly for icon background if available, looks much cleaner than partial filling!
-    val indicatorColor = if (tip.riskLevel != null) {
-        when (tip.riskLevel) {
-            RhythmGuardRiskLevel.LOW -> Color(0xFF4CAF50)
-            RhythmGuardRiskLevel.MODERATE -> Color(0xFFFF9800)
-            RhythmGuardRiskLevel.HIGH -> Color(0xFFFF5722)
-            RhythmGuardRiskLevel.SEVERE -> MaterialTheme.colorScheme.error
-        }
-    } else null
 
     Card(
         modifier = modifier
@@ -1753,7 +1676,7 @@ fun RowScope.SettingsTipCard(
                         Icon(
                             imageVector = tip.icon,
                             contentDescription = null,
-                            tint = indicatorColor ?: iconColor,
+                            tint = iconColor,
                             modifier = Modifier.size(30.dp)
                         )
                     }

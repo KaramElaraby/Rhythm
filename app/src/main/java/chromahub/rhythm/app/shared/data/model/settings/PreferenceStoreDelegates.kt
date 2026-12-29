@@ -203,12 +203,6 @@ class StreamingPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(
     }
 }
 
-class RhythmGuardPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) {
-    private val _lastClampedAtMs = LongPref("rhythm_guard_last_clamped_ms", 0L)
-    val lastClampedAtMs = _lastClampedAtMs.state
-    fun recordClampEvent(timestampMs: Long = System.currentTimeMillis()) = _lastClampedAtMs.set(timestampMs)
-}
-
 class DiagnosticsPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) {
     private val _verboseAudioPipelineLogging = BooleanPref("verbose_audio_pipeline_logging", false)
     val verboseAudioPipelineLogging = _verboseAudioPipelineLogging.state

@@ -19,7 +19,6 @@ class StartupAutoPlayPolicyTest {
                 hasHandledStartupAutoPlay = false,
                 isAlreadyPlaying = false,
                 hasControllerItems = true,
-                isRhythmGuardBlocked = false
             )
         )
 
@@ -29,7 +28,6 @@ class StartupAutoPlayPolicyTest {
                 hasHandledStartupAutoPlay = false,
                 isAlreadyPlaying = false,
                 hasControllerItems = true,
-                isRhythmGuardBlocked = false
             )
         )
         assertFalse(
@@ -38,7 +36,6 @@ class StartupAutoPlayPolicyTest {
                 hasHandledStartupAutoPlay = true,
                 isAlreadyPlaying = false,
                 hasControllerItems = true,
-                isRhythmGuardBlocked = false
             )
         )
         assertFalse(
@@ -47,7 +44,6 @@ class StartupAutoPlayPolicyTest {
                 hasHandledStartupAutoPlay = false,
                 isAlreadyPlaying = true,
                 hasControllerItems = true,
-                isRhythmGuardBlocked = false
             )
         )
         assertFalse(
@@ -56,16 +52,6 @@ class StartupAutoPlayPolicyTest {
                 hasHandledStartupAutoPlay = false,
                 isAlreadyPlaying = false,
                 hasControllerItems = false,
-                isRhythmGuardBlocked = false
-            )
-        )
-        assertFalse(
-            StartupAutoPlayPolicy.shouldAutoPlayOnLaunch(
-                autoPlayEnabled = true,
-                hasHandledStartupAutoPlay = false,
-                isAlreadyPlaying = false,
-                hasControllerItems = true,
-                isRhythmGuardBlocked = true
             )
         )
     }
@@ -78,7 +64,6 @@ class StartupAutoPlayPolicyTest {
                 hasHandledStartupAutoPlay = false,
                 isAlreadyPlaying = false,
                 hasControllerItems = true,
-                isRhythmGuardBlocked = false,
                 isStartupAutoPlaySuppressed = true
             )
         )
@@ -92,7 +77,6 @@ class StartupAutoPlayPolicyTest {
                 hasHandledStartupAutoPlay = false,
                 isAlreadyPlaying = false,
                 hasControllerItems = true,
-                isRhythmGuardBlocked = false,
                 isRestoringQueue = true
             )
         )

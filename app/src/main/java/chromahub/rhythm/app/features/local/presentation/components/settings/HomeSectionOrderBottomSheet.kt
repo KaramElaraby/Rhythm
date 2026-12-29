@@ -101,7 +101,6 @@ fun HomeSectionOrderBottomSheet(
     val showRecentlyAdded by appSettings.homeShowRecentlyAdded.collectAsState()
     val showRecommended by appSettings.homeShowRecommended.collectAsState()
     val showListeningStats by appSettings.homeShowListeningStats.collectAsState()
-    val showRhythmGuard by appSettings.homeShowRhythmGuard.collectAsState()
     
     // Fixed sections: DISCOVER always first (not reorderable)
     val fixedSections = setOf("GREETING", "DISCOVER", "MOOD")
@@ -115,7 +114,6 @@ fun HomeSectionOrderBottomSheet(
                 "NEW_RELEASES" to showNewReleases,
                 "RECENTLY_ADDED" to showRecentlyAdded,
                 "RECOMMENDED" to showRecommended,
-                "RHYTHM_GUARD" to showRhythmGuard,
                 "STATS" to showListeningStats
             )
         )
@@ -134,7 +132,6 @@ fun HomeSectionOrderBottomSheet(
             "NEW_RELEASES" -> Pair("New Releases", MaterialSymbolIcon("new_releases"))
             "RECENTLY_ADDED" -> Pair("Recently Added", RhythmIcons.Music.Album)
             "RECOMMENDED" -> Pair("Recommended", MaterialSymbolIcon("recommend"))
-            "RHYTHM_GUARD" -> Pair("Rhythm Guard", RhythmIcons.Security)
             "STATS" -> Pair("Listening Stats", MaterialSymbolIcon("insert_chart"))
             else -> Pair(sectionId, RhythmIcons.Music.Song)
         }
@@ -387,7 +384,7 @@ fun HomeSectionOrderBottomSheet(
                     onClick = {
                         HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
                         val defaultOrder = listOf(
-                            "RECENTLY_PLAYED", "ARTISTS", "RHYTHM_GUARD",
+                            "RECENTLY_PLAYED", "ARTISTS",
                             "NEW_RELEASES", "RECENTLY_ADDED", "RECOMMENDED", "STATS"
                         )
                         reorderableList = defaultOrder
@@ -395,7 +392,6 @@ fun HomeSectionOrderBottomSheet(
                             "RECENTLY_PLAYED" to true,
                             "DISCOVER" to true,
                             "ARTISTS" to true,
-                            "RHYTHM_GUARD" to true,
                             "NEW_RELEASES" to true,
                             "RECENTLY_ADDED" to true,
                             "RECOMMENDED" to true,
@@ -427,9 +423,6 @@ fun HomeSectionOrderBottomSheet(
                         appSettings.setHomeShowRecommended(visibilityMap["RECOMMENDED"] ?: true)
                         appSettings.setHomeShowListeningStats(visibilityMap["STATS"] ?: true)
                         
-                        val rhythmGuardVisible = visibilityMap["RHYTHM_GUARD"] ?: true
-                        appSettings.setHomeShowRhythmGuard(rhythmGuardVisible)
-
                         Toast.makeText(context, R.string.homesectionorderbottomsheet_home_section_order_and, Toast.LENGTH_SHORT).show()
                         scope.launch {
                             sheetState.hide()

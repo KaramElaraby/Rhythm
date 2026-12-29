@@ -11,7 +11,6 @@ enum class OnboardingStep {
     STREAMING_SERVICE_CHOICE, // Step to choose streaming provider (Jellyfin vs Subsonic/Navidrome)
     STREAMING_SETUP, // Step to setup credentials for streaming servers
     PERMISSIONS,
-    RHYTHM_GUARD, // Core hearing safety setup
     UPDATER, // Core update preferences
     FULL_TOUR_PROMPT, // Ask how deep the user wants to go (Express / Guided / Complete)
     PROFILE, // Single personalisation screen (output, lyrics, widgets, backup)

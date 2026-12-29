@@ -72,8 +72,6 @@ fun NotificationsSettingsScreen(onBackClick: () -> Unit) {
     val sleepTimerNotificationsEnabled by appSettings.sleepTimerNotificationsEnabled.collectAsState()
     val streamingNotificationsEnabled by appSettings.streamingNotificationsEnabled.collectAsState()
     val updateNotificationsEnabled by appSettings.updateNotificationsEnabled.collectAsState()
-    val rhythmGuardAlertNotificationsEnabled by appSettings.rhythmGuardAlertNotificationsEnabled.collectAsState()
-    val rhythmGuardTimerNotificationsEnabled by appSettings.rhythmGuardTimerNotificationsEnabled.collectAsState()
     val rhythmPulseNotificationsEnabled by appSettings.rhythmPulseNotificationsEnabled.collectAsState()
     val rhythmPulseNotificationIntervalHours by appSettings.rhythmPulseNotificationIntervalHours.collectAsState()
     val broadcastStatusEnabled by appSettings.broadcastStatusEnabled.collectAsState()
@@ -165,25 +163,6 @@ fun NotificationsSettingsScreen(onBackClick: () -> Unit) {
                             appSettings.setUpdateNotificationsEnabled(it)
                             appSettings.setUpdateStatusNotificationsEnabled(it)
                         }
-                    )
-                )
-            ),
-            SettingGroup(
-                title = stringResource(R.string.settings_notifications_rhythm_guard_group),
-                items = listOf(
-                    SettingItem(
-                        RhythmIcons.Warning,
-                        stringResource(R.string.settings_rhythm_guard_alert_notifications),
-                        stringResource(R.string.settings_rhythm_guard_alert_notifications_desc),
-                        toggleState = rhythmGuardAlertNotificationsEnabled,
-                        onToggleChange = { appSettings.setRhythmGuardAlertNotificationsEnabled(it) }
-                    ),
-                    SettingItem(
-                        RhythmIcons.AccessTime,
-                        stringResource(R.string.settings_rhythm_guard_timer_notifications),
-                        stringResource(R.string.settings_rhythm_guard_timer_notifications_desc),
-                        toggleState = rhythmGuardTimerNotificationsEnabled,
-                        onToggleChange = { appSettings.setRhythmGuardTimerNotificationsEnabled(it) }
                     )
                 )
             ),

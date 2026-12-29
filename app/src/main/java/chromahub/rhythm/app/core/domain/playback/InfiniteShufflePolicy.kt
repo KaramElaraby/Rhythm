@@ -23,7 +23,6 @@ object InfiniteShufflePolicy {
         repeatMode: Int,
         hasNextMediaItem: Boolean,
         hasMediaItems: Boolean,
-        isRhythmGuardBlocked: Boolean,
         isAlreadyExtending: Boolean
     ): Boolean {
         return infiniteShuffleEnabled &&
@@ -31,7 +30,6 @@ object InfiniteShufflePolicy {
             repeatMode == REPEAT_MODE_OFF &&
             !hasNextMediaItem &&
             hasMediaItems &&
-            !isRhythmGuardBlocked &&
             !isAlreadyExtending
     }
 

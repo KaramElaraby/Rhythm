@@ -14,7 +14,6 @@ object StartupAutoPlayPolicy {
         hasHandledStartupAutoPlay: Boolean,
         isAlreadyPlaying: Boolean,
         hasControllerItems: Boolean,
-        isRhythmGuardBlocked: Boolean,
         isStartupAutoPlaySuppressed: Boolean = false,
         isRestoringQueue: Boolean = false
     ): Boolean {
@@ -23,7 +22,6 @@ object StartupAutoPlayPolicy {
             !isStartupAutoPlaySuppressed &&
             !isRestoringQueue &&
             !isAlreadyPlaying &&
-            hasControllerItems &&
-            !isRhythmGuardBlocked
+            hasControllerItems
     }
 }

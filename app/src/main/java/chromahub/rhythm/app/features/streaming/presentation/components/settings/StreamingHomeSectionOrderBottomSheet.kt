@@ -76,7 +76,6 @@ import chromahub.rhythm.app.shared.presentation.components.bottomsheets.Adaptive
 private const val STREAMING_SECTION_DISCOVER = "DISCOVER"
 private const val STREAMING_SECTION_PLAYLISTS = "PLAYLISTS"
 private const val STREAMING_SECTION_ARTISTS = "ARTISTS"
-private const val STREAMING_SECTION_RHYTHM_GUARD = "RHYTHM_GUARD"
 private const val STREAMING_SECTION_RHYTHM_STATS = "RHYTHM_STATS"
 private const val STREAMING_SECTION_RECENTLY_PLAYED = "RECENTLY_PLAYED"
 private const val STREAMING_SECTION_NEW_RELEASES = "NEW_RELEASES"
@@ -84,7 +83,6 @@ private const val STREAMING_SECTION_NEW_RELEASES = "NEW_RELEASES"
 private val defaultStreamingReorderableSections = listOf(
     STREAMING_SECTION_RECENTLY_PLAYED,
     STREAMING_SECTION_ARTISTS,
-    STREAMING_SECTION_RHYTHM_GUARD,
     STREAMING_SECTION_RHYTHM_STATS,
     STREAMING_SECTION_NEW_RELEASES
 )
@@ -110,7 +108,6 @@ fun StreamingHomeSectionOrderBottomSheet(
     val sectionOrder by appSettings.streamingHomeSectionOrder.collectAsState()
     val showDiscover by appSettings.streamingHomeShowRecommended.collectAsState()
     val showArtists by appSettings.streamingHomeShowArtists.collectAsState()
-    val showRhythmGuard by appSettings.streamingHomeShowRhythmGuard.collectAsState()
     val showRhythmStats by appSettings.streamingHomeShowRhythmStats.collectAsState()
     val showRecentlyPlayed by appSettings.streamingHomeShowRecentlyPlayed.collectAsState()
     val showNewReleases by appSettings.streamingHomeShowNewReleases.collectAsState()
@@ -123,7 +120,6 @@ fun StreamingHomeSectionOrderBottomSheet(
     var visibilityMap by remember(
         showDiscover,
         showArtists,
-        showRhythmGuard,
         showRhythmStats,
         showRecentlyPlayed,
         showNewReleases
@@ -132,7 +128,6 @@ fun StreamingHomeSectionOrderBottomSheet(
             mapOf(
                 STREAMING_SECTION_DISCOVER to showDiscover,
                 STREAMING_SECTION_ARTISTS to showArtists,
-                STREAMING_SECTION_RHYTHM_GUARD to showRhythmGuard,
                 STREAMING_SECTION_RHYTHM_STATS to showRhythmStats,
                 STREAMING_SECTION_RECENTLY_PLAYED to showRecentlyPlayed,
                 STREAMING_SECTION_NEW_RELEASES to showNewReleases
@@ -148,7 +143,6 @@ fun StreamingHomeSectionOrderBottomSheet(
             STREAMING_SECTION_DISCOVER -> context.getString(R.string.home_section_discover) to MaterialSymbolIcon("recommend")
             STREAMING_SECTION_ARTISTS -> context.getString(R.string.home_top_artists) to RhythmIcons.ArtistFilled
             STREAMING_SECTION_PLAYLISTS -> context.getString(R.string.settings_playlists) to RhythmIcons.Music.Album
-            STREAMING_SECTION_RHYTHM_GUARD -> context.getString(R.string.settings_rhythm_guard) to RhythmIcons.Security
             STREAMING_SECTION_RHYTHM_STATS -> context.getString(R.string.settings_rhythm_stats) to MaterialSymbolIcon("auto_graph", filled = true)
             STREAMING_SECTION_RECENTLY_PLAYED -> context.getString(R.string.home_section_recently_played) to MaterialSymbolIcon("history")
             STREAMING_SECTION_NEW_RELEASES -> context.getString(R.string.home_section_new_releases) to MaterialSymbolIcon("new_releases", filled = true)
@@ -400,7 +394,6 @@ fun StreamingHomeSectionOrderBottomSheet(
                             visibilityMap = mapOf(
                                 STREAMING_SECTION_DISCOVER to true,
                                 STREAMING_SECTION_ARTISTS to true,
-                                STREAMING_SECTION_RHYTHM_GUARD to true,
                                 STREAMING_SECTION_RHYTHM_STATS to true,
                                 STREAMING_SECTION_RECENTLY_PLAYED to true,
                                 STREAMING_SECTION_NEW_RELEASES to true
@@ -421,7 +414,6 @@ fun StreamingHomeSectionOrderBottomSheet(
                             appSettings.setStreamingHomeShowRecommended(visibilityMap[STREAMING_SECTION_DISCOVER] ?: true)
                             appSettings.setStreamingHomeShowArtists(visibilityMap[STREAMING_SECTION_ARTISTS] ?: true)
                             appSettings.setStreamingHomeShowPlaylists(false)
-                            appSettings.setStreamingHomeShowRhythmGuard(visibilityMap[STREAMING_SECTION_RHYTHM_GUARD] ?: true)
                             appSettings.setStreamingHomeShowRhythmStats(visibilityMap[STREAMING_SECTION_RHYTHM_STATS] ?: true)
                             appSettings.setStreamingHomeShowRecentlyPlayed(visibilityMap[STREAMING_SECTION_RECENTLY_PLAYED] ?: true)
                             appSettings.setStreamingHomeShowNewReleases(visibilityMap[STREAMING_SECTION_NEW_RELEASES] ?: true)

@@ -78,29 +78,6 @@ enum class ArtistArtworkSource {
     }
 }
 
-data class RhythmAuraPolicyBand(
-    val minAge: Int,
-    val maxAge: Int,
-    val maxVolumeThreshold: Float,
-    val recommendedDailyMinutes: Int,
-    val stopPlaybackOnZeroVolume: Boolean,
-    val enforceHapticFeedback: Boolean
-)
-
-typealias RhythmGuardPolicyBand = RhythmAuraPolicyBand
-
-private val RHYTHM_AURA_POLICY_BANDS = listOf(
-    RhythmAuraPolicyBand(8, 12, 0.50f, 40, true, true),
-    RhythmAuraPolicyBand(13, 15, 0.56f, 55, true, true),
-    RhythmAuraPolicyBand(16, 17, 0.60f, 70, true, true),
-    RhythmAuraPolicyBand(18, 25, 0.68f, 95, false, false),
-    RhythmAuraPolicyBand(26, 40, 0.72f, 120, false, false),
-    RhythmAuraPolicyBand(41, 55, 0.70f, 105, false, false),
-    RhythmAuraPolicyBand(56, 80, 0.65f, 90, true, true)
-)
-
-private val RHYTHM_GUARD_POLICY_BANDS = RHYTHM_AURA_POLICY_BANDS
-
 
 /**
  * Priority order for lyrics APIs
@@ -304,43 +281,6 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_GENRE_PREFERENCES = "genre_preferences"
         private const val KEY_TIME_BASED_PREFERENCES = "time_based_preferences"
 
-        // Rhythm Guard (listening health)
-        private const val KEY_RHYTHM_GUARD_MODE = "rhythm_guard_mode"
-        private const val KEY_RHYTHM_GUARD_AGE = "rhythm_guard_age"
-        private const val KEY_RHYTHM_GUARD_MANUAL_WARNINGS_ENABLED = "rhythm_guard_manual_warnings_enabled"
-        private const val KEY_RHYTHM_GUARD_MANUAL_VOLUME_THRESHOLD = "rhythm_guard_manual_volume_threshold"
-        private const val KEY_RHYTHM_GUARD_APPLY_VOLUME_LIMIT_ON_SPEAKER = "rhythm_guard_apply_volume_limit_on_speaker"
-        private const val KEY_RHYTHM_GUARD_LAST_AUTO_APPLIED_AT = "rhythm_guard_last_auto_applied_at"
-        private const val KEY_RHYTHM_GUARD_ALERT_THRESHOLD_MINUTES = "rhythm_guard_alert_threshold_minutes"
-        private const val KEY_RHYTHM_GUARD_WARNING_TIMEOUT_MINUTES = "rhythm_guard_warning_timeout_minutes"
-        private const val KEY_RHYTHM_GUARD_POST_TIMEOUT_COOLDOWN_MINUTES = "rhythm_guard_post_timeout_cooldown_minutes"
-        private const val KEY_RHYTHM_GUARD_BREAK_RESUME_MINUTES = "rhythm_guard_break_resume_minutes"
-        private const val KEY_RHYTHM_GUARD_TIMEOUT_UNTIL_MS = "rhythm_guard_timeout_until_ms"
-        private const val KEY_RHYTHM_GUARD_TIMEOUT_REASON = "rhythm_guard_timeout_reason"
-        private const val KEY_RHYTHM_GUARD_TIMEOUT_STARTED_AT_MS = "rhythm_guard_timeout_started_at_ms"
-        private const val KEY_RHYTHM_GUARD_TIMEOUT_COOLDOWN_UNTIL_MS = "rhythm_guard_timeout_cooldown_until_ms"
-        private const val KEY_RHYTHM_GUARD_NEXT_ALLOWED_LIMIT_MINUTES = "rhythm_guard_next_allowed_limit_minutes"
-        private const val KEY_RHYTHM_GUARD_FIRST_BREAK_SEEN = "rhythm_guard_first_break_seen"
-        private const val KEY_HOME_SHOW_RHYTHM_GUARD = "home_show_rhythm_guard"
-
-        // Legacy keys kept for migration compatibility.
-        private const val KEY_RHYTHM_AURA_MODE = "rhythm_aura_mode"
-        private const val KEY_RHYTHM_AURA_AGE = "rhythm_aura_age"
-        private const val KEY_RHYTHM_AURA_MANUAL_WARNINGS_ENABLED = "rhythm_aura_manual_warnings_enabled"
-        private const val KEY_RHYTHM_AURA_MANUAL_VOLUME_THRESHOLD = "rhythm_aura_manual_volume_threshold"
-        private const val KEY_RHYTHM_AURA_LAST_AUTO_APPLIED_AT = "rhythm_aura_last_auto_applied_at"
-
-        const val RHYTHM_GUARD_MODE_OFF = "OFF"
-        const val RHYTHM_GUARD_MODE_AUTO = "AUTO"
-        const val RHYTHM_GUARD_MODE_MANUAL = "MANUAL"
-
-        @Deprecated("Use RHYTHM_GUARD_MODE_OFF")
-        const val RHYTHM_AURA_MODE_OFF = RHYTHM_GUARD_MODE_OFF
-        @Deprecated("Use RHYTHM_GUARD_MODE_AUTO")
-        const val RHYTHM_AURA_MODE_AUTO = RHYTHM_GUARD_MODE_AUTO
-        @Deprecated("Use RHYTHM_GUARD_MODE_MANUAL")
-        const val RHYTHM_AURA_MODE_MANUAL = RHYTHM_GUARD_MODE_MANUAL
-        
         // Recently Played
         private const val KEY_RECENTLY_PLAYED = "recently_played"
         private const val KEY_RECENTLY_PLAYED_SONG_CACHE = "recently_played_song_cache"
@@ -418,8 +358,6 @@ class AppSettings private constructor(context: Context) {
     private const val KEY_LIBRARY_OPERATIONS_NOTIFICATIONS_ENABLED = "library_operations_notifications_enabled"
     private const val KEY_SLEEP_TIMER_NOTIFICATIONS_ENABLED = "sleep_timer_notifications_enabled"
     private const val KEY_STREAMING_NOTIFICATIONS_ENABLED = "streaming_notifications_enabled"
-    private const val KEY_RHYTHM_GUARD_ALERT_NOTIFICATIONS_ENABLED = "rhythm_guard_alert_notifications_enabled"
-    private const val KEY_RHYTHM_GUARD_TIMER_NOTIFICATIONS_ENABLED = "rhythm_guard_timer_notifications_enabled"
     private const val KEY_RHYTHM_PULSE_NOTIFICATIONS_ENABLED = "rhythm_pulse_notifications_enabled"
     private const val KEY_RHYTHM_PULSE_NOTIFICATION_INTERVAL_HOURS = "rhythm_pulse_notification_interval_hours"
     
@@ -589,7 +527,6 @@ class AppSettings private constructor(context: Context) {
 
         // Streaming Home Screen Customization
         private const val KEY_STREAMING_HOME_SHOW_GREETING = "streaming_home_show_greeting"
-        private const val KEY_STREAMING_HOME_SHOW_RHYTHM_GUARD = "streaming_home_show_rhythm_guard"
         private const val KEY_STREAMING_HOME_SHOW_RHYTHM_STATS = "streaming_home_show_rhythm_stats"
         private const val KEY_STREAMING_HOME_SHOW_RECENTLY_PLAYED = "streaming_home_show_recently_played"
         private const val KEY_STREAMING_HOME_SHOW_ARTISTS = "streaming_home_show_artists"
@@ -709,7 +646,6 @@ class AppSettings private constructor(context: Context) {
     val uiPrefs by lazy { chromahub.rhythm.app.shared.data.model.settings.UiPreferencesStore(prefs) }
     val libraryPrefs by lazy { chromahub.rhythm.app.shared.data.model.settings.LibraryPreferencesStore(prefs) }
     val streamingPrefs by lazy { chromahub.rhythm.app.shared.data.model.settings.StreamingPreferencesStore(prefs) }
-    val rhythmGuardPrefs by lazy { chromahub.rhythm.app.shared.data.model.settings.RhythmGuardPreferencesStore(prefs) }
     val diagnosticsPrefs by lazy { chromahub.rhythm.app.shared.data.model.settings.DiagnosticsPreferencesStore(prefs) }
     val presetsPrefs by lazy { chromahub.rhythm.app.shared.data.model.settings.PresetsPreferencesStore(prefs) }
 
@@ -1610,123 +1546,6 @@ class AppSettings private constructor(context: Context) {
     private val _songsPlayed = MutableStateFlow(prefs.getInt(KEY_SONGS_PLAYED, 0))
     val songsPlayed: StateFlow<Int> = _songsPlayed.asStateFlow()
 
-    private val _rhythmAuraMode = MutableStateFlow(
-        sanitizeRhythmGuardMode(
-            prefs.getString(
-                KEY_RHYTHM_GUARD_MODE,
-                prefs.getString(KEY_RHYTHM_AURA_MODE, RHYTHM_GUARD_MODE_OFF)
-            )
-        )
-    )
-    val rhythmGuardMode: StateFlow<String> = _rhythmAuraMode.asStateFlow()
-    @Deprecated("Use rhythmGuardMode")
-    val rhythmAuraMode: StateFlow<String> = rhythmGuardMode
-
-    private val _rhythmAuraAge = MutableStateFlow(
-        prefs.getInt(KEY_RHYTHM_GUARD_AGE, prefs.getInt(KEY_RHYTHM_AURA_AGE, 18)).coerceIn(8, 80)
-    )
-    val rhythmGuardAge: StateFlow<Int> = _rhythmAuraAge.asStateFlow()
-    @Deprecated("Use rhythmGuardAge")
-    val rhythmAuraAge: StateFlow<Int> = rhythmGuardAge
-
-    private val _rhythmAuraManualWarningsEnabled = MutableStateFlow(
-        prefs.getBoolean(
-            KEY_RHYTHM_GUARD_MANUAL_WARNINGS_ENABLED,
-            prefs.getBoolean(KEY_RHYTHM_AURA_MANUAL_WARNINGS_ENABLED, true)
-        )
-    )
-    val rhythmGuardManualWarningsEnabled: StateFlow<Boolean> = _rhythmAuraManualWarningsEnabled.asStateFlow()
-    @Deprecated("Use rhythmGuardManualWarningsEnabled")
-    val rhythmAuraManualWarningsEnabled: StateFlow<Boolean> = rhythmGuardManualWarningsEnabled
-
-    private val _rhythmAuraManualVolumeThreshold = MutableStateFlow(
-        prefs.getFloat(
-            KEY_RHYTHM_GUARD_MANUAL_VOLUME_THRESHOLD,
-            prefs.getFloat(KEY_RHYTHM_AURA_MANUAL_VOLUME_THRESHOLD, 0.68f)
-        ).coerceIn(0.40f, 0.95f)
-    )
-    val rhythmGuardManualVolumeThreshold: StateFlow<Float> = _rhythmAuraManualVolumeThreshold.asStateFlow()
-    @Deprecated("Use rhythmGuardManualVolumeThreshold")
-    val rhythmAuraManualVolumeThreshold: StateFlow<Float> = rhythmGuardManualVolumeThreshold
-
-    private val _rhythmGuardApplyVolumeLimitOnSpeaker = MutableStateFlow(
-        prefs.getBoolean(KEY_RHYTHM_GUARD_APPLY_VOLUME_LIMIT_ON_SPEAKER, false)
-    )
-    val rhythmGuardApplyVolumeLimitOnSpeaker: StateFlow<Boolean> = _rhythmGuardApplyVolumeLimitOnSpeaker.asStateFlow()
-
-    private val _rhythmAuraLastAutoAppliedAt = MutableStateFlow(
-        safeLong(KEY_RHYTHM_GUARD_LAST_AUTO_APPLIED_AT, safeLong(KEY_RHYTHM_AURA_LAST_AUTO_APPLIED_AT, 0L))
-    )
-    val rhythmGuardLastAutoAppliedAt: StateFlow<Long> = _rhythmAuraLastAutoAppliedAt.asStateFlow()
-    @Deprecated("Use rhythmGuardLastAutoAppliedAt")
-    val rhythmAuraLastAutoAppliedAt: StateFlow<Long> = rhythmGuardLastAutoAppliedAt
-
-    private val _rhythmGuardAlertThresholdMinutes = MutableStateFlow(
-        prefs.getInt(KEY_RHYTHM_GUARD_ALERT_THRESHOLD_MINUTES, -1).coerceIn(-1, 24 * 60)
-    )
-    val rhythmGuardAlertThresholdMinutes: StateFlow<Int> = _rhythmGuardAlertThresholdMinutes.asStateFlow()
-
-    private val _rhythmGuardWarningTimeoutMinutes = MutableStateFlow(
-        prefs.getInt(KEY_RHYTHM_GUARD_WARNING_TIMEOUT_MINUTES, 2).coerceIn(1, 60)
-    )
-    val rhythmGuardWarningTimeoutMinutes: StateFlow<Int> = _rhythmGuardWarningTimeoutMinutes.asStateFlow()
-
-    private val _rhythmGuardPostTimeoutCooldownMinutes = MutableStateFlow(
-        prefs.getInt(KEY_RHYTHM_GUARD_POST_TIMEOUT_COOLDOWN_MINUTES, 10).coerceIn(1, 60)
-    )
-    val rhythmGuardPostTimeoutCooldownMinutes: StateFlow<Int> = _rhythmGuardPostTimeoutCooldownMinutes.asStateFlow()
-
-    private val _rhythmGuardBreakResumeMinutes = MutableStateFlow(
-        prefs.getInt(KEY_RHYTHM_GUARD_BREAK_RESUME_MINUTES, 15).coerceIn(1, 180)
-    )
-    val rhythmGuardBreakResumeMinutes: StateFlow<Int> = _rhythmGuardBreakResumeMinutes.asStateFlow()
-
-    private val _rhythmGuardTimeoutUntilMs = MutableStateFlow(
-        safeLong(KEY_RHYTHM_GUARD_TIMEOUT_UNTIL_MS, 0L).coerceAtLeast(0L)
-    )
-    val rhythmGuardTimeoutUntilMs: StateFlow<Long> = _rhythmGuardTimeoutUntilMs.asStateFlow()
-
-    private val _rhythmGuardTimeoutReason = MutableStateFlow(
-        prefs.getString(KEY_RHYTHM_GUARD_TIMEOUT_REASON, null).orEmpty()
-    )
-    val rhythmGuardTimeoutReason: StateFlow<String> = _rhythmGuardTimeoutReason.asStateFlow()
-
-    private val _rhythmGuardTimeoutStartedAtMs = MutableStateFlow(
-        safeLong(KEY_RHYTHM_GUARD_TIMEOUT_STARTED_AT_MS, 0L).coerceAtLeast(0L)
-    )
-    val rhythmGuardTimeoutStartedAtMs: StateFlow<Long> = _rhythmGuardTimeoutStartedAtMs.asStateFlow()
-
-    private val _rhythmGuardTimeoutCooldownUntilMs = MutableStateFlow(
-        safeLong(KEY_RHYTHM_GUARD_TIMEOUT_COOLDOWN_UNTIL_MS, 0L).coerceAtLeast(0L)
-    )
-    val rhythmGuardTimeoutCooldownUntilMs: StateFlow<Long> = _rhythmGuardTimeoutCooldownUntilMs.asStateFlow()
-    
-    private val _rhythmGuardNextAllowedLimitMinutes = MutableStateFlow(
-        prefs.getInt(KEY_RHYTHM_GUARD_NEXT_ALLOWED_LIMIT_MINUTES, 0)
-    )
-    val rhythmGuardNextAllowedLimitMinutes: StateFlow<Int> = _rhythmGuardNextAllowedLimitMinutes.asStateFlow()
-    fun setRhythmGuardNextAllowedLimitMinutes(value: Int) {
-        _rhythmGuardNextAllowedLimitMinutes.value = value
-        prefs.edit { putInt(KEY_RHYTHM_GUARD_NEXT_ALLOWED_LIMIT_MINUTES, value) }
-    }
-
-    private val _rhythmGuardFirstBreakSeen = MutableStateFlow(
-        prefs.getBoolean(KEY_RHYTHM_GUARD_FIRST_BREAK_SEEN, false)
-    )
-    val rhythmGuardFirstBreakSeen: StateFlow<Boolean> = _rhythmGuardFirstBreakSeen.asStateFlow()
-    fun setRhythmGuardFirstBreakSeen(seen: Boolean) {
-        _rhythmGuardFirstBreakSeen.value = seen
-        prefs.edit { putBoolean(KEY_RHYTHM_GUARD_FIRST_BREAK_SEEN, seen) }
-    }
-
-    private val _homeShowRhythmGuard = MutableStateFlow(
-        prefs.getBoolean(KEY_HOME_SHOW_RHYTHM_GUARD, true)
-    )
-    val homeShowRhythmGuard: StateFlow<Boolean> = _homeShowRhythmGuard.asStateFlow()
-    fun setHomeShowRhythmGuard(value: Boolean) {
-        _homeShowRhythmGuard.value = value
-        prefs.edit { putBoolean(KEY_HOME_SHOW_RHYTHM_GUARD, value) }
-    }
     
     private val _uniqueArtists = MutableStateFlow(prefs.getInt(KEY_UNIQUE_ARTISTS, 0))
     val uniqueArtists: StateFlow<Int> = _uniqueArtists.asStateFlow()
@@ -2096,15 +1915,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     )
     val streamingNotificationsEnabled: StateFlow<Boolean> = _streamingNotificationsEnabled.asStateFlow()
 
-    private val _rhythmGuardAlertNotificationsEnabled = MutableStateFlow(
-        prefs.getBoolean(KEY_RHYTHM_GUARD_ALERT_NOTIFICATIONS_ENABLED, true)
-    )
-    val rhythmGuardAlertNotificationsEnabled: StateFlow<Boolean> = _rhythmGuardAlertNotificationsEnabled.asStateFlow()
-
-    private val _rhythmGuardTimerNotificationsEnabled = MutableStateFlow(
-        prefs.getBoolean(KEY_RHYTHM_GUARD_TIMER_NOTIFICATIONS_ENABLED, true)
-    )
-    val rhythmGuardTimerNotificationsEnabled: StateFlow<Boolean> = _rhythmGuardTimerNotificationsEnabled.asStateFlow()
 
     private val _rhythmPulseNotificationsEnabled = MutableStateFlow(
         prefs.getBoolean(KEY_RHYTHM_PULSE_NOTIFICATIONS_ENABLED, false)
@@ -3817,245 +3627,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _songsPlayed.value = count
     }
 
-    fun setRhythmGuardMode(mode: String) {
-        val normalizedMode = sanitizeRhythmGuardMode(mode)
-        prefs.edit {
-    putString(KEY_RHYTHM_GUARD_MODE, normalizedMode)
-    putString(KEY_RHYTHM_AURA_MODE, normalizedMode)
-}
-        _rhythmAuraMode.value = normalizedMode
-
-        if (normalizedMode == RHYTHM_GUARD_MODE_AUTO) {
-            applyRhythmGuardAutoProfileForAge(_rhythmAuraAge.value)
-        }
-    }
-
-    @Deprecated("Use setRhythmGuardMode")
-    fun setRhythmAuraMode(mode: String) = setRhythmGuardMode(mode)
-
-    fun setRhythmGuardAge(age: Int) {
-        val safeAge = age.coerceIn(8, 80)
-        prefs.edit {
-    putInt(KEY_RHYTHM_GUARD_AGE, safeAge)
-    putInt(KEY_RHYTHM_AURA_AGE, safeAge)
-}
-        _rhythmAuraAge.value = safeAge
-
-        if (_rhythmAuraMode.value == RHYTHM_GUARD_MODE_AUTO) {
-            applyRhythmGuardAutoProfileForAge(safeAge)
-        }
-    }
-
-    @Deprecated("Use setRhythmGuardAge")
-    fun setRhythmAuraAge(age: Int) = setRhythmGuardAge(age)
-
-    fun setRhythmGuardManualWarningsEnabled(enabled: Boolean) {
-        prefs.edit {
-    putBoolean(KEY_RHYTHM_GUARD_MANUAL_WARNINGS_ENABLED, enabled)
-    putBoolean(KEY_RHYTHM_AURA_MANUAL_WARNINGS_ENABLED, enabled)
-}
-        _rhythmAuraManualWarningsEnabled.value = enabled
-    }
-
-    @Deprecated("Use setRhythmGuardManualWarningsEnabled")
-    fun setRhythmAuraManualWarningsEnabled(enabled: Boolean) = setRhythmGuardManualWarningsEnabled(enabled)
-
-    fun setRhythmGuardManualVolumeThreshold(threshold: Float) {
-        val safeThreshold = threshold.coerceIn(0.40f, 0.95f)
-        prefs.edit {
-    putFloat(KEY_RHYTHM_GUARD_MANUAL_VOLUME_THRESHOLD, safeThreshold)
-    putFloat(KEY_RHYTHM_AURA_MANUAL_VOLUME_THRESHOLD, safeThreshold)
-}
-        _rhythmAuraManualVolumeThreshold.value = safeThreshold
-    }
-
-    fun setRhythmGuardApplyVolumeLimitOnSpeaker(enabled: Boolean) {
-        prefs.edit { putBoolean(KEY_RHYTHM_GUARD_APPLY_VOLUME_LIMIT_ON_SPEAKER, enabled) }
-        _rhythmGuardApplyVolumeLimitOnSpeaker.value = enabled
-    }
-
-    @Deprecated("Use setRhythmGuardManualVolumeThreshold")
-    fun setRhythmAuraManualVolumeThreshold(threshold: Float) = setRhythmGuardManualVolumeThreshold(threshold)
-
-    fun setRhythmGuardLastAutoAppliedAt(timestamp: Long) {
-        prefs.edit {
-    putLong(KEY_RHYTHM_GUARD_LAST_AUTO_APPLIED_AT, timestamp)
-    putLong(KEY_RHYTHM_AURA_LAST_AUTO_APPLIED_AT, timestamp)
-}
-        _rhythmAuraLastAutoAppliedAt.value = timestamp
-    }
-
-    @Deprecated("Use setRhythmGuardLastAutoAppliedAt")
-    fun setRhythmAuraLastAutoAppliedAt(timestamp: Long) = setRhythmGuardLastAutoAppliedAt(timestamp)
-
-    fun setRhythmGuardAlertThresholdMinutes(minutes: Int) {
-        val safeMinutes = minutes.coerceIn(-1, 24 * 60)
-        prefs.edit { putInt(KEY_RHYTHM_GUARD_ALERT_THRESHOLD_MINUTES, safeMinutes) }
-        _rhythmGuardAlertThresholdMinutes.value = safeMinutes
-    }
-
-    fun setRhythmGuardWarningTimeoutMinutes(minutes: Int) {
-        val safeMinutes = minutes.coerceIn(1, 60)
-        prefs.edit { putInt(KEY_RHYTHM_GUARD_WARNING_TIMEOUT_MINUTES, safeMinutes) }
-        _rhythmGuardWarningTimeoutMinutes.value = safeMinutes
-    }
-
-    fun setRhythmGuardPostTimeoutCooldownMinutes(minutes: Int) {
-        val safeMinutes = minutes.coerceIn(1, 60)
-        prefs.edit { putInt(KEY_RHYTHM_GUARD_POST_TIMEOUT_COOLDOWN_MINUTES, safeMinutes) }
-        _rhythmGuardPostTimeoutCooldownMinutes.value = safeMinutes
-    }
-
-    fun setRhythmGuardBreakResumeMinutes(minutes: Int) {
-        val safeMinutes = minutes.coerceIn(1, 180)
-        prefs.edit { putInt(KEY_RHYTHM_GUARD_BREAK_RESUME_MINUTES, safeMinutes) }
-        _rhythmGuardBreakResumeMinutes.value = safeMinutes
-    }
-
-    fun setRhythmGuardListeningTimeout(
-        untilEpochMs: Long,
-        reason: String = "",
-        startedAtEpochMs: Long = System.currentTimeMillis()
-    ) {
-        val safeUntil = untilEpochMs.coerceAtLeast(0L)
-        val safeReason = reason.trim()
-        val safeStartedAt = when {
-            safeUntil <= 0L -> 0L
-            startedAtEpochMs <= 0L -> System.currentTimeMillis().coerceAtMost(safeUntil)
-            else -> startedAtEpochMs.coerceAtMost(safeUntil)
-        }.coerceAtLeast(0L)
-        prefs.edit {
-            putLong(KEY_RHYTHM_GUARD_TIMEOUT_UNTIL_MS, safeUntil)
-            putString(KEY_RHYTHM_GUARD_TIMEOUT_REASON, safeReason)
-            putLong(KEY_RHYTHM_GUARD_TIMEOUT_STARTED_AT_MS, safeStartedAt)
-            putInt(KEY_RHYTHM_GUARD_NEXT_ALLOWED_LIMIT_MINUTES, 0)
-
-            if (safeUntil > 0L) {
-                putLong(KEY_RHYTHM_GUARD_TIMEOUT_COOLDOWN_UNTIL_MS, 0L)
-            }
-        }
-        _rhythmGuardTimeoutUntilMs.value = safeUntil
-        _rhythmGuardTimeoutReason.value = safeReason
-        _rhythmGuardTimeoutStartedAtMs.value = safeStartedAt
-        _rhythmGuardNextAllowedLimitMinutes.value = 0
-        if (safeUntil > 0L) {
-            _rhythmGuardTimeoutCooldownUntilMs.value = 0L
-        }
-    }
-
-    fun clearRhythmGuardListeningTimeout() {
-        prefs.edit {
-    putLong(KEY_RHYTHM_GUARD_TIMEOUT_UNTIL_MS, 0L)
-    putString(KEY_RHYTHM_GUARD_TIMEOUT_REASON, "")
-    putLong(KEY_RHYTHM_GUARD_TIMEOUT_STARTED_AT_MS, 0L)
-}
-        _rhythmGuardTimeoutUntilMs.value = 0L
-        _rhythmGuardTimeoutReason.value = ""
-        _rhythmGuardTimeoutStartedAtMs.value = 0L
-    }
-
-    fun setRhythmGuardTimeoutCooldownUntilMs(untilEpochMs: Long) {
-        val safeUntil = untilEpochMs.coerceAtLeast(0L)
-        prefs.edit { putLong(KEY_RHYTHM_GUARD_TIMEOUT_COOLDOWN_UNTIL_MS, safeUntil) }
-        _rhythmGuardTimeoutCooldownUntilMs.value = safeUntil
-    }
-
-    fun setRhythmGuardTimeoutCooldownWithLimit(cooldownUntilMs: Long, nextLimitMinutes: Int) {
-        val safeUntil = cooldownUntilMs.coerceAtLeast(0L)
-        prefs.edit {
-            putLong(KEY_RHYTHM_GUARD_TIMEOUT_COOLDOWN_UNTIL_MS, safeUntil)
-            if (nextLimitMinutes > 0) {
-                putInt(KEY_RHYTHM_GUARD_NEXT_ALLOWED_LIMIT_MINUTES, nextLimitMinutes)
-            }
-        }
-        if (nextLimitMinutes > 0) {
-            _rhythmGuardNextAllowedLimitMinutes.value = nextLimitMinutes
-        }
-        _rhythmGuardTimeoutCooldownUntilMs.value = safeUntil
-    }
-
-    fun clearRhythmGuardTimeoutCooldown() {
-        setRhythmGuardTimeoutCooldownUntilMs(0L)
-    }
-
-    fun isRhythmGuardTimeoutActive(nowMs: Long = System.currentTimeMillis()): Boolean {
-        val timeoutUntil = _rhythmGuardTimeoutUntilMs.value
-        return timeoutUntil > nowMs
-    }
-
-    fun getRhythmGuardPolicyBands(): List<RhythmGuardPolicyBand> = RHYTHM_GUARD_POLICY_BANDS
-
-    @Deprecated("Use getRhythmGuardPolicyBands")
-    fun getRhythmAuraPolicyBands(): List<RhythmAuraPolicyBand> = RHYTHM_AURA_POLICY_BANDS
-
-    fun getRhythmGuardPolicy(age: Int = _rhythmAuraAge.value): RhythmGuardPolicyBand {
-        val safeAge = age.coerceIn(8, 80)
-        return RHYTHM_GUARD_POLICY_BANDS.firstOrNull { safeAge in it.minAge..it.maxAge }
-            ?: RHYTHM_GUARD_POLICY_BANDS.last()
-    }
-
-    @Deprecated("Use getRhythmGuardPolicy")
-    fun getRhythmAuraPolicy(age: Int = _rhythmAuraAge.value): RhythmAuraPolicyBand = getRhythmGuardPolicy(age)
-
-    fun estimateRhythmGuardTodayListeningMinutes(
-        dailyListeningStats: Map<String, Long>,
-        songsPlayed: Int,
-        listeningTimeMs: Long
-    ): Int {
-        val today = java.time.LocalDate.now().toString()
-        val songsToday = (dailyListeningStats[today] ?: 0L).coerceAtLeast(0L)
-        if (songsToday == 0L) return 0
-
-        val safeSongsPlayed = songsPlayed.coerceAtLeast(1)
-        val averageSongMinutes = ((listeningTimeMs / (1000f * 60f)) / safeSongsPlayed)
-            .coerceIn(2.0f, 6.0f)
-
-        return (songsToday * averageSongMinutes).toInt().coerceAtLeast(0)
-    }
-
-    @Deprecated("Use estimateRhythmGuardTodayListeningMinutes")
-    fun estimateRhythmAuraTodayListeningMinutes(
-        dailyListeningStats: Map<String, Long>,
-        songsPlayed: Int,
-        listeningTimeMs: Long
-    ): Int = estimateRhythmGuardTodayListeningMinutes(dailyListeningStats, songsPlayed, listeningTimeMs)
-
-    fun applyRhythmGuardAutoProfileForAge(age: Int) {
-        val safeAge = age.coerceIn(8, 80)
-        val policy = getRhythmGuardPolicy(safeAge)
-
-        setAudioNormalization(true)
-        setReplayGain(false)
-        setUseSystemVolume(true)
-        setStopPlaybackOnZeroVolume(policy.stopPlaybackOnZeroVolume)
-
-        if (policy.enforceHapticFeedback && !_hapticFeedbackEnabled.value) {
-            setHapticFeedbackEnabled(true)
-        }
-
-        setRhythmGuardLastAutoAppliedAt(System.currentTimeMillis())
-    }
-
-    @Deprecated("Use applyRhythmGuardAutoProfileForAge")
-    fun applyRhythmAuraAutoProfileForAge(age: Int) = applyRhythmGuardAutoProfileForAge(age)
-
-    private fun sanitizeRhythmGuardMode(mode: String?): String {
-        return when (mode) {
-            RHYTHM_GUARD_MODE_AUTO,
-            RHYTHM_GUARD_MODE_MANUAL,
-            RHYTHM_GUARD_MODE_OFF -> mode
-            else -> RHYTHM_GUARD_MODE_OFF
-        }
-    }
-
-    @Deprecated("Use sanitizeRhythmGuardMode")
-    private fun sanitizeRhythmAuraMode(mode: String?): String = sanitizeRhythmGuardMode(mode)
-    
-    fun setUniqueArtists(count: Int) {
-        prefs.edit { putInt(KEY_UNIQUE_ARTISTS, count) }
-        _uniqueArtists.value = count
-    }
-    
     fun setGenrePreferences(preferences: Map<String, Int>) {
         val json = Gson().toJson(preferences)
         prefs.edit { putString(KEY_GENRE_PREFERENCES, json) }
@@ -4473,16 +4044,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setStreamingNotificationsEnabled(enabled: Boolean) {
         prefs.edit { putBoolean(KEY_STREAMING_NOTIFICATIONS_ENABLED, enabled) }
         _streamingNotificationsEnabled.value = enabled
-    }
-
-    fun setRhythmGuardAlertNotificationsEnabled(enabled: Boolean) {
-        prefs.edit { putBoolean(KEY_RHYTHM_GUARD_ALERT_NOTIFICATIONS_ENABLED, enabled) }
-        _rhythmGuardAlertNotificationsEnabled.value = enabled
-    }
-
-    fun setRhythmGuardTimerNotificationsEnabled(enabled: Boolean) {
-        prefs.edit { putBoolean(KEY_RHYTHM_GUARD_TIMER_NOTIFICATIONS_ENABLED, enabled) }
-        _rhythmGuardTimerNotificationsEnabled.value = enabled
     }
 
     fun setRhythmPulseNotificationsEnabled(enabled: Boolean) {
@@ -5040,10 +4601,10 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     data class BackupRestoreSections(
         val includeGeneralSettings: Boolean = true,
         val includeLibraryData: Boolean = true,
-        val includeStatsAndRhythmGuard: Boolean = true
+        val includeStats: Boolean = true
     ) {
         val hasAtLeastOneSectionSelected: Boolean
-            get() = includeGeneralSettings || includeLibraryData || includeStatsAndRhythmGuard
+            get() = includeGeneralSettings || includeLibraryData || includeStats
     }
 
     private fun isLibraryBackupKey(key: String): Boolean {
@@ -5058,19 +4619,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             key == KEY_SONG_CUSTOM_LRC_FILES
     }
 
-    fun isRhythmGuardTransientRuntimeKey(key: String): Boolean {
-        return key == KEY_RHYTHM_GUARD_TIMEOUT_UNTIL_MS ||
-            key == KEY_RHYTHM_GUARD_TIMEOUT_REASON ||
-            key == KEY_RHYTHM_GUARD_TIMEOUT_STARTED_AT_MS ||
-            key == KEY_RHYTHM_GUARD_TIMEOUT_COOLDOWN_UNTIL_MS ||
-            key == KEY_RHYTHM_GUARD_NEXT_ALLOWED_LIMIT_MINUTES
-    }
-
-    fun isStatsAndRhythmGuardBackupKey(key: String): Boolean {
-        if (isRhythmGuardTransientRuntimeKey(key)) {
-            return false
-        }
-
+    fun isStatsBackupKey(key: String): Boolean {
         return key == KEY_LAST_PLAYED_TIMESTAMP ||
             key == KEY_RECENTLY_PLAYED ||
             key == KEY_LISTENING_TIME ||
@@ -5082,32 +4631,16 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             key == KEY_WEEKLY_TOP_ARTISTS ||
             key == KEY_MOOD_PREFERENCES ||
             key == KEY_SONG_PLAY_COUNTS ||
-            key == KEY_HOME_SHOW_LISTENING_STATS ||
-            key == KEY_RHYTHM_GUARD_MODE ||
-            key == KEY_RHYTHM_GUARD_AGE ||
-            key == KEY_RHYTHM_GUARD_MANUAL_WARNINGS_ENABLED ||
-            key == KEY_RHYTHM_GUARD_MANUAL_VOLUME_THRESHOLD ||
-            key == KEY_RHYTHM_GUARD_LAST_AUTO_APPLIED_AT ||
-            key == KEY_RHYTHM_GUARD_ALERT_THRESHOLD_MINUTES ||
-            key == KEY_RHYTHM_GUARD_WARNING_TIMEOUT_MINUTES ||
-            key == KEY_RHYTHM_GUARD_BREAK_RESUME_MINUTES ||
-            key == KEY_RHYTHM_AURA_MODE ||
-            key == KEY_RHYTHM_AURA_AGE ||
-            key.startsWith("rhythm_guard_") ||
-            key.startsWith("rhythm_aura_")
+            key == KEY_HOME_SHOW_LISTENING_STATS
     }
 
     fun shouldIncludeKeyInBackupSections(
         key: String,
         sections: BackupRestoreSections
     ): Boolean {
-        if (isRhythmGuardTransientRuntimeKey(key)) {
-            return false
-        }
-
         return when {
             isLibraryBackupKey(key) -> sections.includeLibraryData
-            isStatsAndRhythmGuardBackupKey(key) -> sections.includeStatsAndRhythmGuard
+            isStatsBackupKey(key) -> sections.includeStats
             else -> sections.includeGeneralSettings
         }
     }
@@ -5210,7 +4743,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         backupData["selected_sections"] = mapOf(
             "general_settings" to effectiveSections.includeGeneralSettings,
             "library_data" to effectiveSections.includeLibraryData,
-            "stats_rhythm_guard" to effectiveSections.includeStatsAndRhythmGuard
+            "stats_rhythm_guard" to effectiveSections.includeStats
         )
         
         // Explicitly include playlist and favorite songs data even if already in preferences
@@ -5336,10 +4869,10 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             }
         }
 
-        if (effectiveSections.includeStatsAndRhythmGuard) {
+        if (effectiveSections.includeStats) {
             try {
                 val statsPrefs = allPrefs.filterKeys { key ->
-                    isStatsAndRhythmGuardBackupKey(key)
+                    isStatsBackupKey(key)
                 }
                 val statsPreferenceTypes = mutableMapOf<String, String>()
                 statsPrefs.forEach { (key, value) ->
@@ -5424,7 +4957,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             
             // Restore all preferences with proper type handling
             preferences.forEach { (key, value) ->
-                if (!shouldIncludeKeyInBackupSections(key, sections) || isRhythmGuardTransientRuntimeKey(key)) {
+                if (!shouldIncludeKeyInBackupSections(key, sections)) {
                     return@forEach
                 }
 
@@ -5440,7 +4973,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
                 }
             }
 
-            if (sections.includeStatsAndRhythmGuard) {
+            if (sections.includeStats) {
                 val statsData = (backupData["stats_rhythm_guard_data"] as? Map<*, *>)
                     ?.mapNotNull { (key, value) ->
                         (key as? String)?.let { safeKey -> safeKey to value }
@@ -5457,7 +4990,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
                     ?: emptyMap()
 
                 statsData.forEach { (key, value) ->
-                    if (isStatsAndRhythmGuardBackupKey(key) && !isRhythmGuardTransientRuntimeKey(key)) {
+                    if (isStatsBackupKey(key)) {
                         applyBackupPreferenceValue(this, key, value, statsTypes[key] ?: preferencesTypes[key])
                         // Also migrate legacy aura keys to rhythm_guard_ counterparts
                         if (key.startsWith("rhythm_aura_") && !statsData.containsKey(key.replaceFirst("rhythm_aura_", "rhythm_guard_"))) {
@@ -5607,8 +5140,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             
             // Refresh all StateFlows to reflect the restored data
             refreshAllStateFlows()
-            clearRhythmGuardListeningTimeout()
-            clearRhythmGuardTimeoutCooldown()
             
             Log.d("AppSettings", "Backup restoration completed successfully")
             true
@@ -5870,37 +5401,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _listeningTime.value = safeLong(KEY_LISTENING_TIME, 0L)
         _songsPlayed.value = prefs.getInt(KEY_SONGS_PLAYED, 0)
         _uniqueArtists.value = prefs.getInt(KEY_UNIQUE_ARTISTS, 0)
-        _rhythmAuraMode.value = sanitizeRhythmGuardMode(
-            prefs.getString(KEY_RHYTHM_GUARD_MODE, prefs.getString(KEY_RHYTHM_AURA_MODE, RHYTHM_GUARD_MODE_OFF))
-        )
-        _rhythmAuraAge.value = prefs.getInt(KEY_RHYTHM_GUARD_AGE, prefs.getInt(KEY_RHYTHM_AURA_AGE, 18)).coerceIn(8, 80)
-        _rhythmAuraManualWarningsEnabled.value = prefs.getBoolean(
-            KEY_RHYTHM_GUARD_MANUAL_WARNINGS_ENABLED,
-            prefs.getBoolean(KEY_RHYTHM_AURA_MANUAL_WARNINGS_ENABLED, true)
-        )
-        _rhythmAuraManualVolumeThreshold.value = prefs.getFloat(
-            KEY_RHYTHM_GUARD_MANUAL_VOLUME_THRESHOLD,
-            prefs.getFloat(KEY_RHYTHM_AURA_MANUAL_VOLUME_THRESHOLD, 0.68f)
-        ).coerceIn(0.40f, 0.95f)
-        _rhythmGuardApplyVolumeLimitOnSpeaker.value = prefs.getBoolean(
-            KEY_RHYTHM_GUARD_APPLY_VOLUME_LIMIT_ON_SPEAKER,
-            false
-        )
-        _rhythmAuraLastAutoAppliedAt.value = safeLong(
-            KEY_RHYTHM_GUARD_LAST_AUTO_APPLIED_AT,
-            safeLong(KEY_RHYTHM_AURA_LAST_AUTO_APPLIED_AT, 0L)
-        )
-        _rhythmGuardAlertThresholdMinutes.value = prefs.getInt(KEY_RHYTHM_GUARD_ALERT_THRESHOLD_MINUTES, -1).coerceIn(-1, 24 * 60)
-        _rhythmGuardWarningTimeoutMinutes.value = prefs.getInt(KEY_RHYTHM_GUARD_WARNING_TIMEOUT_MINUTES, 2).coerceIn(1, 60)
-        _rhythmGuardPostTimeoutCooldownMinutes.value = prefs.getInt(KEY_RHYTHM_GUARD_POST_TIMEOUT_COOLDOWN_MINUTES, 10).coerceIn(1, 60)
-        _rhythmGuardBreakResumeMinutes.value = prefs.getInt(KEY_RHYTHM_GUARD_BREAK_RESUME_MINUTES, 15).coerceIn(1, 180)
-        _rhythmGuardTimeoutUntilMs.value = safeLong(KEY_RHYTHM_GUARD_TIMEOUT_UNTIL_MS, 0L).coerceAtLeast(0L)
-        _rhythmGuardTimeoutReason.value = prefs.getString(KEY_RHYTHM_GUARD_TIMEOUT_REASON, null).orEmpty()
-        _rhythmGuardTimeoutStartedAtMs.value = safeLong(KEY_RHYTHM_GUARD_TIMEOUT_STARTED_AT_MS, 0L).coerceAtLeast(0L)
-        _rhythmGuardTimeoutCooldownUntilMs.value = safeLong(KEY_RHYTHM_GUARD_TIMEOUT_COOLDOWN_UNTIL_MS, 0L).coerceAtLeast(0L)
-        _rhythmGuardNextAllowedLimitMinutes.value = prefs.getInt(KEY_RHYTHM_GUARD_NEXT_ALLOWED_LIMIT_MINUTES, 0)
-        _rhythmGuardFirstBreakSeen.value = prefs.getBoolean(KEY_RHYTHM_GUARD_FIRST_BREAK_SEEN, false)
-        _homeShowRhythmGuard.value = prefs.getBoolean(KEY_HOME_SHOW_RHYTHM_GUARD, true)
         
         // Enhanced User Preferences
         _favoriteGenres.value = try {
@@ -6009,8 +5509,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         // Other settings
         _hapticFeedbackEnabled.value = prefs.getBoolean(KEY_HAPTIC_FEEDBACK_ENABLED, true)
         _useCustomNotification.value = prefs.getBoolean(KEY_USE_CUSTOM_NOTIFICATION, false)
-        _rhythmGuardAlertNotificationsEnabled.value = prefs.getBoolean(KEY_RHYTHM_GUARD_ALERT_NOTIFICATIONS_ENABLED, true)
-        _rhythmGuardTimerNotificationsEnabled.value = prefs.getBoolean(KEY_RHYTHM_GUARD_TIMER_NOTIFICATIONS_ENABLED, true)
         _rhythmPulseNotificationsEnabled.value = prefs.getBoolean(KEY_RHYTHM_PULSE_NOTIFICATIONS_ENABLED, false)
         _rhythmPulseNotificationIntervalHours.value = prefs.getInt(KEY_RHYTHM_PULSE_NOTIFICATION_INTERVAL_HOURS, 24).coerceIn(6, 72)
         _forcePlayerCompactMode.value = prefs.getBoolean(KEY_FORCE_PLAYER_COMPACT_MODE, false)
@@ -6499,12 +5997,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         prefs.edit { putBoolean(KEY_STREAMING_HOME_SHOW_GREETING, value) }
     }
 
-    private val _streamingHomeShowRhythmGuard = MutableStateFlow(prefs.getBoolean(KEY_STREAMING_HOME_SHOW_RHYTHM_GUARD, true))
-    val streamingHomeShowRhythmGuard: StateFlow<Boolean> = _streamingHomeShowRhythmGuard.asStateFlow()
-    fun setStreamingHomeShowRhythmGuard(value: Boolean) {
-        _streamingHomeShowRhythmGuard.value = value
-        prefs.edit { putBoolean(KEY_STREAMING_HOME_SHOW_RHYTHM_GUARD, value) }
-    }
 
     private val _streamingHomeShowRhythmStats = MutableStateFlow(prefs.getBoolean(KEY_STREAMING_HOME_SHOW_RHYTHM_STATS, true))
     val streamingHomeShowRhythmStats: StateFlow<Boolean> = _streamingHomeShowRhythmStats.asStateFlow()
@@ -7095,7 +6587,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     
     // Default section order for home screen
     private val defaultHomeSectionOrder = listOf(
-        "DISCOVER", "RECENTLY_PLAYED", "ARTISTS", "RHYTHM_GUARD",
+        "DISCOVER", "RECENTLY_PLAYED", "ARTISTS",
         "NEW_RELEASES", "RECENTLY_ADDED", "RECOMMENDED", "STATS", "MOOD"
     )
     private val _homeSectionOrder = MutableStateFlow(
@@ -7113,7 +6605,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     }
 
     private val defaultStreamingHomeSectionOrder = listOf(
-        "DISCOVER", "RECENTLY_PLAYED", "ARTISTS", "RHYTHM_GUARD", "RHYTHM_STATS", "NEW_RELEASES"
+        "DISCOVER", "RECENTLY_PLAYED", "ARTISTS", "RHYTHM_STATS", "NEW_RELEASES"
     )
 
     private fun normalizeStreamingHomeSectionOrder(rawSections: List<String>): List<String> {

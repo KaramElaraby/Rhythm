@@ -18,31 +18,6 @@ class ServiceIdlePolicyTest {
     }
 
     @Test
-    fun shouldEvaluateRhythmGuard_skipsWhenPausedOrDisabled() {
-        assertTrue(
-            ServiceIdlePolicy.shouldEvaluateRhythmGuard(
-                isPlaying = true,
-                rhythmGuardMode = "AUTO",
-                offMode = "OFF"
-            )
-        )
-        assertFalse(
-            ServiceIdlePolicy.shouldEvaluateRhythmGuard(
-                isPlaying = false,
-                rhythmGuardMode = "AUTO",
-                offMode = "OFF"
-            )
-        )
-        assertFalse(
-            ServiceIdlePolicy.shouldEvaluateRhythmGuard(
-                isPlaying = true,
-                rhythmGuardMode = "OFF",
-                offMode = "OFF"
-            )
-        )
-    }
-
-    @Test
     fun idleShutdownRules_protectForegroundAndActivePlayback() {
         assertTrue(ServiceIdlePolicy.shouldScheduleIdleShutdown(isPlaying = false, playWhenReady = false))
         assertFalse(ServiceIdlePolicy.shouldScheduleIdleShutdown(isPlaying = true, playWhenReady = true))

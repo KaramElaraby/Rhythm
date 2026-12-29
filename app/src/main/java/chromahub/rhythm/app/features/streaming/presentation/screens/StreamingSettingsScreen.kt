@@ -106,34 +106,8 @@ fun StreamingSettingsScreen(
     val listeningTimeMs by appSettings.listeningTime.collectAsState()
     val songsPlayed by appSettings.songsPlayed.collectAsState()
     val dailyListeningStats by appSettings.dailyListeningStats.collectAsState()
-    val rhythmGuardMode by appSettings.rhythmGuardMode.collectAsState()
-    val rhythmGuardAge by appSettings.rhythmGuardAge.collectAsState()
-    val rhythmGuardAlertThresholdMinutes by appSettings.rhythmGuardAlertThresholdMinutes.collectAsState()
     val selectedSession = sessions[selectedService]
     val selectedServiceConnected = selectedSession?.isConnected == true
-
-    val rhythmGuardPolicy = remember(rhythmGuardAge) { appSettings.getRhythmGuardPolicy(rhythmGuardAge) }
-    val recommendedDailyMinutes = remember(
-        rhythmGuardMode,
-        rhythmGuardAlertThresholdMinutes,
-        rhythmGuardPolicy
-    ) {
-        if (rhythmGuardMode == AppSettings.RHYTHM_GUARD_MODE_MANUAL) {
-            rhythmGuardAlertThresholdMinutes.takeIf { it > 0 } ?: rhythmGuardPolicy.recommendedDailyMinutes
-        } else {
-            rhythmGuardPolicy.recommendedDailyMinutes
-        }
-    }
-    val todayListeningMinutes = remember(dailyListeningStats, songsPlayed, listeningTimeMs) {
-        appSettings.estimateRhythmGuardTodayListeningMinutes(
-            dailyListeningStats = dailyListeningStats,
-            songsPlayed = songsPlayed,
-            listeningTimeMs = listeningTimeMs
-        )
-    }
-    val rhythmGuardModeLabel = remember(rhythmGuardMode) {
-        rhythmGuardModeDisplayName(rhythmGuardMode)
-    }
 
     var showServiceSheet by remember { mutableStateOf(false) }
     var showQualitySheet by remember { mutableStateOf(false) }
@@ -307,18 +281,6 @@ fun StreamingSettingsScreen(
                             },
                             onClick = onOpenGlobalSettings
                         ),
-                        Material3SettingsItem(
-                            icon = RhythmIcons.Security,
-                            title = {
-                                Text(text = stringResource(id = R.string.settings_rhythm_guard))
-                            },
-                            description = {
-                                Text(
-                                    text = "$rhythmGuardModeLabel | ${stringResource(id = R.string.streaming_home_guard_exposure, todayListeningMinutes, recommendedDailyMinutes)}"
-                                )
-                            },
-                            onClick = onOpenGlobalSettings
-                        )
                     )
                 )
             }
@@ -736,14 +698,6 @@ internal fun streamingQualityLabel(quality: String, context: Context): String {
         "HIGH" -> context.getString(R.string.streaming_quality_high)
         "LOSSLESS" -> context.getString(R.string.streaming_quality_lossless)
         else -> quality
-    }
-}
-
-private fun rhythmGuardModeDisplayName(mode: String): String {
-    return when (mode) {
-        AppSettings.RHYTHM_GUARD_MODE_AUTO -> "Adaptive Guard"
-        AppSettings.RHYTHM_GUARD_MODE_MANUAL -> "Manual Guard"
-        else -> "Guard Off"
     }
 }
 

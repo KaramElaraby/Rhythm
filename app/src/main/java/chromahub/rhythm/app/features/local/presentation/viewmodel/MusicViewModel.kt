@@ -43,7 +43,6 @@ import chromahub.rhythm.app.infrastructure.service.player.QueueTimelinePolicy
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.RhythmApplication
 import chromahub.rhythm.app.activities.MainActivity
-import chromahub.rhythm.app.activities.RhythmGuardTimeoutActivity
 import chromahub.rhythm.app.shared.data.model.Album
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
@@ -1196,7 +1195,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
                 controller.seekToDefaultPosition(insertIndex)
                 controller.prepare()
-                if (!canStartPlayback("handleQueueActionChoice")) return@let
                 controller.play()
                 
                 _currentSong.value = song
@@ -1449,12 +1447,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 if (
                     appSettings.resumeOnDeviceReconnect.value &&
                     !_isPlaying.value &&
-                    _currentSong.value != null &&
-                    !isRhythmGuardTimeoutActive()
+                    _currentSong.value != null
                 ) {
                     Log.d(TAG, "Audio device reconnected ($deviceName), resuming playback")
                     mediaController?.let { controller ->
-                        if (!canStartPlayback("deviceReconnected.resume")) return@let
                         controller.play()
                         _isPlaying.value = true
                         startProgressUpdates()
@@ -1507,21 +1503,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
                 previousDevice = device
-            }
-        }
-
-        viewModelScope.launch {
-            appSettings.rhythmGuardTimeoutUntilMs.collect { timeoutUntilMs ->
-                val timeoutActive = timeoutUntilMs > System.currentTimeMillis()
-                if (timeoutActive) {
-                    wasRhythmGuardTimeoutActive = true
-                    enforceRhythmGuardTimeout(reason = "timeout lock updated")
-                } else {
-                    if (wasRhythmGuardTimeoutActive) {
-                        wasRhythmGuardTimeoutActive = false
-                    }
-                    resumePlaybackAfterRhythmGuardTimeoutIfNeeded(source = "timeout flow")
-                }
             }
         }
 
@@ -1929,13 +1910,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             hasHandledStartupAutoPlay = hasHandledStartupAutoPlay || processStartupAutoPlayHandled.get(),
             isAlreadyPlaying = controller.isPlaying || _isPlaying.value,
             hasControllerItems = controller.mediaItemCount > 0,
-            isRhythmGuardBlocked = isRhythmGuardTimeoutActive(),
             isStartupAutoPlaySuppressed = isStartupAutoPlaySuppressed,
             isRestoringQueue = isRestoringQueue || isPendingQueueRestoreInFlight
         )
         markStartupAutoPlayHandled()
         if (!shouldPlay) return
-        if (!canStartPlayback("autoPlayOnLaunch:$source")) return
 
         Log.d(TAG, "Auto-play on app launch active (source=$source); resuming playback")
         controller.play()
@@ -4333,7 +4312,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                             pendingQueueToPlay = null
                         }
 
-                        resumePlaybackAfterRhythmGuardTimeoutIfNeeded(source = "controller connected")
                     } else {
                         _serviceConnected.value = false
                         Log.e(TAG, "Failed to get media controller")
@@ -4663,11 +4641,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             Log.d(TAG, "Is playing changed: $isPlaying")
 
-            if (isPlaying && isRhythmGuardTimeoutActive()) {
-                enforceRhythmGuardTimeout(reason = "onIsPlayingChanged")
-                return
-            }
-            
             if (_isPlaying.value != isPlaying) {
                 Log.d(TAG, "Updating isPlaying state from ${_isPlaying.value} to $isPlaying")
                 _isPlaying.value = isPlaying
@@ -5359,10 +5332,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             Log.e(TAG, "Invalid queue index: $index (queue size: ${_currentQueue.value.songs.size})")
             return
         }
-
-        if (!canStartPlayback("playSongAtIndex")) {
-            return
-        }
         
         val song = _currentQueue.value.songs[index]
         Log.d(TAG, "Playing song at index $index: ${song.title}")
@@ -5382,7 +5351,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             )
             
             controller.prepare()
-            if (!canStartPlayback("playSongAtIndex.prepare")) return@let
             controller.play()
             _isPlaying.value = true
             startProgressUpdates()
@@ -5398,10 +5366,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun playSong(song: Song) {
         Log.d(TAG, "Playing song: ${song.title}")
-
-        if (!canStartPlayback("playSong")) {
-            return
-        }
         RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_TRACK)
 
         // Clear current lyrics to prevent showing stale lyrics from previous song
@@ -5519,7 +5483,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             controller.prepare()
-            if (!canStartPlayback("playSong.prepare")) return@let
             controller.play()
 
             _currentSong.value = song
@@ -6198,7 +6161,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
                             controller.seekToDefaultPosition(targetControllerIndex)
                             controller.prepare()
-                            if (!canStartPlayback("insertQueueListAndPlay")) return@let
                             controller.play()
 
                             _currentSong.value = targetSong
@@ -6249,10 +6211,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     fun playQueue(songs: List<Song>, enableShuffle: Boolean? = null, startIndex: Int = 0, pinStartIndex: Boolean = false) {
         Log.d(TAG, "Playing queue with ${songs.size} songs, shuffle: $enableShuffle, startIndex: $startIndex, pinStartIndex: $pinStartIndex")
-
-        if (!canStartPlayback("playQueue")) {
-            return
-        }
         RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_TRACK)
         
         // Clear current lyrics to prevent showing stale lyrics from previous song
@@ -6339,7 +6297,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         
                         // Start playback from the specified index
                         controller.seekToDefaultPosition(finalStartIndex)
-                        if (!canStartPlayback("playQueue.prepare")) return@withContext
                         controller.play()
                         
                         // Update current song and state to the song at startIndex
@@ -6396,71 +6353,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     
     // Store pending queue to play when controller becomes available
     private var pendingQueueToPlay: List<Song>? = null
-    private var wasRhythmGuardTimeoutActive = false
-    private var shouldResumeAfterRhythmGuardTimeout = false
-
-    private fun isRhythmGuardTimeoutActive(nowMs: Long = System.currentTimeMillis()): Boolean {
-        return appSettings.rhythmGuardTimeoutUntilMs.value > nowMs
-    }
-
-    private fun enforceRhythmGuardTimeout(reason: String) {
-        val wasPlaying = mediaController?.isPlaying == true || _isPlaying.value
-        if (wasPlaying) {
-            shouldResumeAfterRhythmGuardTimeout = true
-        }
-        mediaController?.let { controller ->
-            if (controller.isPlaying) {
-                Log.d(TAG, "Rhythm Guard timeout active, forcing pause ($reason)")
-                controller.pause()
-            }
-        }
-        _isPlaying.value = false
-        progressUpdateJob?.cancel()
-    }
-
-    fun pauseForRhythmGuardTimeout(reason: String) {
-        val wasPlaying = mediaController?.isPlaying == true || _isPlaying.value
-        if (wasPlaying) {
-            shouldResumeAfterRhythmGuardTimeout = true
-        }
-        Log.d(TAG, "Pausing playback for Rhythm Guard timeout ($reason), wasPlaying=$wasPlaying")
-        pauseMusic()
-    }
-
-    fun resumePlaybackAfterRhythmGuardTimeoutIfNeeded(source: String) {
-        if (isRhythmGuardTimeoutActive()) {
-            Log.d(TAG, "Skipping timeout resume from $source: timeout still active")
-            return
-        }
-        if (!shouldResumeAfterRhythmGuardTimeout) {
-            return
-        }
-        if (mediaController == null) {
-            Log.d(TAG, "Deferring timeout resume from $source: media controller not ready")
-            return
-        }
-
-        Log.d(TAG, "Resuming playback after timeout from $source")
-        shouldResumeAfterRhythmGuardTimeout = false
-        resumeMusic()
-    }
-
-    private fun canStartPlayback(action: String): Boolean {
-        if (!isRhythmGuardTimeoutActive()) return true
-        Log.d(TAG, "Blocked playback action '$action' due to active Rhythm Guard timeout")
-        enforceRhythmGuardTimeout(reason = action)
-
-        RhythmGuardTimeoutActivity.start(
-            context = getApplication<Application>(),
-            reason = appSettings.rhythmGuardTimeoutReason.value.ifBlank {
-                getApplication<Application>().getString(R.string.settings_rhythm_guard_timeout_activity_default_reason)
-            },
-            timeoutUntilMs = appSettings.rhythmGuardTimeoutUntilMs.value,
-            timeoutStartedAtMs = appSettings.rhythmGuardTimeoutStartedAtMs.value
-        )
-        return false
-    }
-
     fun togglePlayPause() {
         Log.d(TAG, "Toggle play/pause, current state: ${_isPlaying.value}")
         mediaController?.let { controller ->
@@ -6473,7 +6365,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 pausedByZeroVolume = false
                 _showZeroVolumePauseDialog.value = false
-                if (!canStartPlayback("togglePlayPause")) return
                 markStartupAutoPlayHandled()
                 controller.play()
                 _isPlaying.value = true
@@ -6497,7 +6388,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun resumeMusic() {
         Log.d(TAG, "Resuming music playback")
         mediaController?.let { controller ->
-            if (!canStartPlayback("resumeMusic")) return
             controller.play()
             _isPlaying.value = true
             startProgressUpdates()
@@ -6752,7 +6642,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     saveQueueToPersistence()
 
                     if (wasPlaying && !controller.isPlaying) {
-                        if (!canStartPlayback("toggleShuffle.restoreExo")) return@let
                         controller.play()
                     }
                 } else {
@@ -6785,7 +6674,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                             saveQueueToPersistence()
 
                             if (wasPlaying && !controller.isPlaying) {
-                                if (!canStartPlayback("toggleShuffle.restoreManual")) return@withContext
                                 controller.play()
                             }
                         }
@@ -6850,7 +6738,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 _isShuffleEnabled.value = false
 
                 if (wasPlaying && !controller.isPlaying) {
-                    if (!canStartPlayback("toggleShuffle.disable")) return@let
                     controller.play()
                 }
             }
@@ -9057,7 +8944,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 // If nothing is currently playing, start playback
                 if (controller.playbackState == Player.STATE_IDLE || controller.playbackState == Player.STATE_ENDED) {
                     controller.prepare()
-                    if (!canStartPlayback("addSongToQueue")) return@let
                     controller.play()
                 }
                 
@@ -9129,7 +9015,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 // If nothing is currently playing, start playback
                 if (controller.playbackState == Player.STATE_IDLE || controller.playbackState == Player.STATE_ENDED) {
                     controller.prepare()
-                    if (!canStartPlayback("playNext")) return@let
                     controller.play()
                 }
                 
@@ -9405,7 +9290,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     // If nothing is currently playing, start playback
                     if (controller.playbackState == Player.STATE_IDLE || controller.playbackState == Player.STATE_ENDED) {
                         controller.prepare()
-                        if (!canStartPlayback("addSongsToQueue")) return@launch
                         controller.play()
                     }
                     
@@ -9661,12 +9545,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 controller.setMediaItem(mediaItem)
             }
             controller.prepare()
-            if (!canStartPlayback("playExternalAudioFile")) {
-                _isPlaying.value = false
-                _currentSong.value = song
-                _currentQueue.value = Queue(listOf(song), 0)
-                return
-            }
             controller.play()
             
             // Update UI state
@@ -9694,9 +9572,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     delay(500)
                     if (!controller.isPlaying) {
                         Log.d(TAG, "Playback didn't start, retry #${retryCount + 1}")
-                        if (!canStartPlayback("playExternalAudioFile.retry")) {
-                            break
-                        }
                         controller.play()
                         retryCount++
                     } else {
@@ -10139,7 +10014,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             repeatMode = controller.repeatMode,
             hasNextMediaItem = controller.hasNextMediaItem(),
             hasMediaItems = controller.mediaItemCount > 0,
-            isRhythmGuardBlocked = isRhythmGuardTimeoutActive(),
             isAlreadyExtending = isExtendingInfiniteShuffle
         )
         if (!shouldExtend) return false
@@ -10151,7 +10025,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             currentSongId = currentSongId
         )
         if (nextSongs.isEmpty()) return false
-        if (playIfEnded && !canStartPlayback("infiniteShuffle.ended")) return false
 
         isExtendingInfiniteShuffle = true
         return try {

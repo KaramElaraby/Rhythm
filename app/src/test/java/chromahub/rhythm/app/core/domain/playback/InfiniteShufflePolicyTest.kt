@@ -33,7 +33,6 @@ class InfiniteShufflePolicyTest {
                 repeatMode = 0,
                 hasNextMediaItem = false,
                 hasMediaItems = true,
-                isRhythmGuardBlocked = false,
                 isAlreadyExtending = false
             )
         )
@@ -45,7 +44,6 @@ class InfiniteShufflePolicyTest {
                 repeatMode = 0,
                 hasNextMediaItem = false,
                 hasMediaItems = true,
-                isRhythmGuardBlocked = false,
                 isAlreadyExtending = false
             )
         )
@@ -56,7 +54,6 @@ class InfiniteShufflePolicyTest {
                 repeatMode = 0,
                 hasNextMediaItem = false,
                 hasMediaItems = true,
-                isRhythmGuardBlocked = false,
                 isAlreadyExtending = false
             )
         )
@@ -67,7 +64,6 @@ class InfiniteShufflePolicyTest {
                 repeatMode = 2,
                 hasNextMediaItem = false,
                 hasMediaItems = true,
-                isRhythmGuardBlocked = false,
                 isAlreadyExtending = false
             )
         )
@@ -78,7 +74,6 @@ class InfiniteShufflePolicyTest {
                 repeatMode = 0,
                 hasNextMediaItem = true,
                 hasMediaItems = true,
-                isRhythmGuardBlocked = false,
                 isAlreadyExtending = false
             )
         )
@@ -89,7 +84,6 @@ class InfiniteShufflePolicyTest {
                 repeatMode = 0,
                 hasNextMediaItem = false,
                 hasMediaItems = true,
-                isRhythmGuardBlocked = true,
                 isAlreadyExtending = false
             )
         )
@@ -100,7 +94,6 @@ class InfiniteShufflePolicyTest {
                 repeatMode = 0,
                 hasNextMediaItem = false,
                 hasMediaItems = true,
-                isRhythmGuardBlocked = false,
                 isAlreadyExtending = true
             )
         )

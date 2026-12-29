@@ -430,7 +430,7 @@ fun ExtraControlBottomSheet(
                 }
             }
 
-            // Grouped status grid layout matching RhythmGuardTrendsRow
+            // Grouped status grid layout matching the trends row
             AdaptiveSheetScrollContainer(
                     scrollState = scrollState,
                     modifier = Modifier
