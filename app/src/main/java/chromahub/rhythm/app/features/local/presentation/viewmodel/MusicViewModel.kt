@@ -299,7 +299,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     val volumeBoostPercent = appSettings.volumeBoostPercent
 
     // Genre auto-tagging
-    val genreAutoTagEnabled = appSettings.genreAutoTagEnabled
+    val autoFillEnabled = appSettings.autoFillEnabled
     val genreTagJournalCount = appSettings.genreTagJournalCount
     private val _genreTagProgress = MutableStateFlow<Pair<Int, Int>?>(null)
     val genreTagProgress = _genreTagProgress.asStateFlow()
@@ -10493,13 +10493,13 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         ).also { genreAutoTagger = it }
     }
 
-    fun setGenreAutoTagEnabled(enabled: Boolean) {
-        appSettings.setGenreAutoTagEnabled(enabled)
+    fun setAutoFillEnabled(enabled: Boolean) {
+        appSettings.setAutoFillEnabled(enabled)
         if (enabled) startGenreAutoTagPass()
     }
 
     fun startGenreAutoTagPass() {
-        if (!appSettings.genreAutoTagEnabled.value) return
+        if (!appSettings.autoFillEnabled.value) return
         if (!appSettings.hasMusicTreeWriteGrant()) return
         if (genreTagJob?.isActive == true) return
         genreTagJob = viewModelScope.launch {
@@ -10508,7 +10508,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             }
             _genreTagProgress.value = null
             if (result.written > 0) {
-                Log.d(TAG, "Genre auto-tag wrote ${result.written} genres (${result.skipped} skipped, ${result.failed} failed)")
+                Log.d(TAG, "Auto-fill wrote ${result.genres} genres, ${result.lyrics} lyrics, ${result.art} artwork (${result.skipped} skipped, ${result.failed} failed)")
                 refreshLibrary(showMediaScanLoader = false)
             } else {
                 Log.d(TAG, "Genre auto-tag pass finished with nothing written (${result.reason ?: "no matches"})")

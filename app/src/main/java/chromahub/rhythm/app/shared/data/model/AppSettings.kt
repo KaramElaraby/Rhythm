@@ -3156,12 +3156,18 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     // ---- Genre auto-tagging -------------------------------------------------------------
 
     /** Off until the user turns it on in library settings. */
-    private val _genreAutoTagEnabled = MutableStateFlow(prefs.getBoolean(KEY_GENRE_AUTOTAG_ENABLED, false))
-    val genreAutoTagEnabled: StateFlow<Boolean> = _genreAutoTagEnabled.asStateFlow()
+    private val _autoFillEnabled = MutableStateFlow(prefs.getBoolean(KEY_GENRE_AUTOTAG_ENABLED, false))
+    val autoFillEnabled: StateFlow<Boolean> = _autoFillEnabled.asStateFlow()
 
-    fun setGenreAutoTagEnabled(enabled: Boolean) {
+    fun setAutoFillEnabled(enabled: Boolean) {
         prefs.edit { putBoolean(KEY_GENRE_AUTOTAG_ENABLED, enabled) }
-        _genreAutoTagEnabled.value = enabled
+        _autoFillEnabled.value = enabled
+    }
+
+    companion object GenreTagKinds {
+        const val KIND_GENRE = "genre"
+        const val KIND_LYRICS = "lyrics"
+        const val KIND_ART = "art"
     }
 
     data class GenreTagJournalEntry(
@@ -3170,7 +3176,8 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         val title: String,
         val artist: String,
         val genre: String,
-        val appliedAtMs: Long
+        val appliedAtMs: Long,
+        val kind: String = KIND_GENRE
     )
 
     /** Everything the app itself wrote, so it can be undone later. Bounded to the newest 2000. */
@@ -3186,7 +3193,8 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
                     title = item.optString("title"),
                     artist = item.optString("artist"),
                     genre = item.optString("genre"),
-                    appliedAtMs = item.optLong("appliedAtMs")
+                    appliedAtMs = item.optLong("appliedAtMs"),
+                    kind = item.optString("kind").ifBlank { KIND_GENRE }
                 )
             }
         }.getOrDefault(emptyList())
@@ -3197,20 +3205,28 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     private val _genreTagJournalCount = MutableStateFlow(genreTagJournal().size)
     val genreTagJournalCount: StateFlow<Int> = _genreTagJournalCount.asStateFlow()
 
-    fun appendGenreTagJournal(uri: String, displayPath: String, title: String, artist: String, genre: String) {
+    fun appendGenreTagJournal(
+        uri: String,
+        displayPath: String,
+        title: String,
+        artist: String,
+        genre: String,
+        kind: String = KIND_GENRE
+    ) {
         val entries = genreTagJournal() + GenreTagJournalEntry(
             uri = uri,
             displayPath = displayPath,
             title = title,
             artist = artist,
             genre = genre,
-            appliedAtMs = System.currentTimeMillis()
+            appliedAtMs = System.currentTimeMillis(),
+            kind = kind
         )
         writeGenreTagJournal(entries.takeLast(2000))
     }
 
-    fun removeGenreTagJournalEntry(uri: String) {
-        writeGenreTagJournal(genreTagJournal().filterNot { it.uri == uri })
+    fun removeGenreTagJournalEntry(uri: String, kind: String = KIND_GENRE) {
+        writeGenreTagJournal(genreTagJournal().filterNot { it.uri == uri && it.kind == kind })
     }
 
     fun clearGenreTagJournal() {
@@ -3228,6 +3244,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
                     put("artist", entry.artist)
                     put("genre", entry.genre)
                     put("appliedAtMs", entry.appliedAtMs)
+                    put("kind", entry.kind)
                 }
             )
         }

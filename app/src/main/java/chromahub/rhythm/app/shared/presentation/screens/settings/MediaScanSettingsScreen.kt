@@ -202,7 +202,7 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
     val mediaScanMode by appSettings.mediaScanMode.collectAsState()
     val includeHiddenWhitelistedMedia by appSettings.includeHiddenWhitelistedMedia.collectAsState()
     val manualLibraryScanOnly by appSettings.manualLibraryScanOnly.collectAsState()
-    val genreAutoTagEnabled by musicViewModel.genreAutoTagEnabled.collectAsState()
+    val autoFillEnabled by musicViewModel.autoFillEnabled.collectAsState()
     val genreTagJournalCount by musicViewModel.genreTagJournalCount.collectAsState()
     val genreTagProgress by musicViewModel.genreTagProgress.collectAsState()
     val minimumDuration by appSettings.minimumDuration.collectAsState()
@@ -385,25 +385,25 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
             items = listOf(
                 SettingItem(
                     MaterialSymbolIcon("sell"),
-                    "Fill in missing genres",
+                    "Fill in missing details",
                     when {
                         !appSettings.hasMusicTreeWriteGrant() ->
                             "Needs the folder write permission from setup"
                         genreTagProgress != null -> {
                             val (done, total) = genreTagProgress!!
-                            "Tagging $done of $total"
+                            "Filling $done of $total"
                         }
-                        else -> "Looks up tracks with no genre and writes it into the file"
+                        else -> "Genre, lyrics and cover art for tracks that have none"
                     },
-                    toggleState = genreAutoTagEnabled,
+                    toggleState = autoFillEnabled,
                     onToggleChange = { enabled ->
                         HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                        musicViewModel.setGenreAutoTagEnabled(enabled)
+                        musicViewModel.setAutoFillEnabled(enabled)
                     }
                 ),
                 SettingItem(
                     MaterialSymbolIcon("undo"),
-                    "Undo genre changes",
+                    "Undo automatic tagging",
                     if (genreTagJournalCount == 0) {
                         "Nothing written yet"
                     } else {

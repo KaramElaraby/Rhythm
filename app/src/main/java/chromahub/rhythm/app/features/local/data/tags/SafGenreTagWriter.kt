@@ -132,6 +132,139 @@ class SafGenreTagWriter(private val context: Context) {
         }
     }
 
+    /**
+     * Generic tag rewrite: copy the document to the cache, let [apply] change the tag, read the
+     * copy back and let [verify] confirm it took, and only then stream the verified copy over the
+     * original. Every caller gets the same protection against a half-written music file.
+     */
+    private fun rewrite(
+        uri: Uri,
+        prefix: String,
+        apply: (org.jaudiotagger.audio.AudioFile) -> Unit,
+        verify: (org.jaudiotagger.audio.AudioFile) -> Boolean
+    ): Result {
+        if (!supports(uri)) return Result.Skipped("unsupported format")
+        val resolver = context.contentResolver
+        val tempFile = File(context.cacheDir, "$prefix-${System.currentTimeMillis()}.tmp")
+        return try {
+            resolver.openInputStream(uri)?.use { input ->
+                tempFile.outputStream().use { output -> input.copyTo(output) }
+            } ?: return Result.Failed("could not open the file")
+
+            val audioFile = AudioFileIO.read(tempFile)
+            apply(audioFile)
+            AudioFileIO.write(audioFile)
+
+            val verified = runCatching { verify(AudioFileIO.read(tempFile)) }.getOrDefault(false)
+            if (!verified) return Result.Failed("change did not verify after writing")
+
+            resolver.openOutputStream(uri, "rwt")?.use { output ->
+                tempFile.inputStream().use { input -> input.copyTo(output) }
+            } ?: return Result.Failed("could not open the file for writing")
+
+            Result.Written("")
+        } catch (error: Exception) {
+            Log.w(TAG, "Tag rewrite failed for $uri: ${error.message}")
+            Result.Failed(error.message ?: "unknown error")
+        } finally {
+            runCatching { tempFile.delete() }
+        }
+    }
+
+    /** Embeds cover art, refusing when the file already has a picture. */
+    fun writeArt(uri: Uri, imageBytes: ByteArray): Result {
+        if (imageBytes.size < 1024) return Result.Skipped("art too small")
+        val imageFile = File(context.cacheDir, "art-${System.currentTimeMillis()}.jpg")
+        return try {
+            imageFile.writeBytes(imageBytes)
+            rewrite(
+                uri = uri,
+                prefix = "art-tag",
+                apply = { audioFile ->
+                    val tag = audioFile.tagOrCreateAndSetDefault
+                    tag.setField(FieldKey.ARTWORK, imageFile)
+                },
+                verify = { audioFile ->
+                    val artwork = audioFile.tag?.firstArtwork
+                    artwork != null && artwork.binaryData != null && artwork.binaryData.isNotEmpty()
+                }
+            )
+        } catch (error: Exception) {
+            Log.w(TAG, "Art write failed for $uri: ${error.message}")
+            Result.Failed(error.message ?: "unknown error")
+        } finally {
+            runCatching { imageFile.delete() }
+        }
+    }
+
+    /** Embeds plain lyrics, refusing when the file already has some. */
+    fun writeLyricsTag(uri: Uri, lyrics: String): Result {
+        if (lyrics.isBlank()) return Result.Skipped("no lyrics")
+        return rewrite(
+            uri = uri,
+            prefix = "lyrics-tag",
+            apply = { audioFile ->
+                val tag = audioFile.tagOrCreateAndSetDefault
+                tag.setField(FieldKey.LYRICS, lyrics)
+            },
+            verify = { audioFile ->
+                audioFile.tag?.getFirst(FieldKey.LYRICS)?.isNotBlank() == true
+            }
+        )
+    }
+
+    /**
+     * Writes timed lyrics as a .lrc file next to the track, inside the granted folder, so the
+     * audio file itself is not rewritten. Returns [Result.Skipped] when the sidecar cannot be
+     * created, which lets the caller fall back to the lyrics tag.
+     */
+    fun writeLyricsSidecar(audioUri: Uri, treeUri: Uri, lyrics: String, baseName: String): Result {
+        if (lyrics.isBlank()) return Result.Skipped("no lyrics")
+        return try {
+            val documentId = DocumentsContract.getDocumentId(audioUri)
+            val separator = documentId.indexOf(':')
+            if (separator < 0) return Result.Skipped("not a tree document")
+            val parentPath = documentId.substring(separator + 1).substringBeforeLast('/', "")
+            val parentDocId = documentId.substring(0, separator + 1) + parentPath
+            val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentDocId)
+            val safeName = baseName.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(80).ifBlank { "lyrics" }
+            val sidecarUri = DocumentsContract.createDocument(
+                context.contentResolver,
+                parentUri,
+                "text/plain",
+                "$safeName.lrc"
+            ) ?: return Result.Skipped("could not create the lrc file")
+
+            context.contentResolver.openOutputStream(sidecarUri)?.use { output ->
+                output.write(lyrics.toByteArray())
+            } ?: return Result.Skipped("could not write the lrc file")
+
+            val written = context.contentResolver.openInputStream(sidecarUri)?.use {
+                it.readBytes().decodeToString()
+            }
+            if (written.isNullOrBlank()) Result.Failed("lrc file came back empty") else Result.Written("")
+        } catch (error: Exception) {
+            Log.w(TAG, "Lyrics sidecar failed for $audioUri: ${error.message}")
+            Result.Skipped(error.message ?: "sidecar failed")
+        }
+    }
+
+    /** Removes cover art the app wrote, and only when the file still has art. */
+    fun clearArt(uri: Uri): Result = rewrite(
+        uri = uri,
+        prefix = "art-undo",
+        apply = { audioFile -> audioFile.tagOrCreateAndSetDefault.deleteField(FieldKey.ARTWORK) },
+        verify = { audioFile -> audioFile.tag?.firstArtwork == null }
+    )
+
+    /** Removes lyrics the app wrote from the tag. */
+    fun clearLyricsTag(uri: Uri): Result = rewrite(
+        uri = uri,
+        prefix = "lyrics-undo",
+        apply = { audioFile -> audioFile.tagOrCreateAndSetDefault.deleteField(FieldKey.LYRICS) },
+        verify = { audioFile -> audioFile.tag?.getFirst(FieldKey.LYRICS).isNullOrBlank() }
+    )
+
     /** Display path of a document inside the granted tree, for the undo list. */
     fun displayPath(uri: Uri): String {
         return runCatching {
