@@ -3164,11 +3164,10 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _autoFillEnabled.value = enabled
     }
 
-    companion object GenreTagKinds {
-        const val KIND_GENRE = "genre"
-        const val KIND_LYRICS = "lyrics"
-        const val KIND_ART = "art"
-    }
+    // Kinds of automatic tag writes, so undo can restore one without touching the others.
+    val KIND_GENRE: String get() = "genre"
+    val KIND_LYRICS: String get() = "lyrics"
+    val KIND_ART: String get() = "art"
 
     data class GenreTagJournalEntry(
         val uri: String,
