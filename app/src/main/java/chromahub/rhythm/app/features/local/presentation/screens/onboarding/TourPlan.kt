@@ -189,11 +189,7 @@ object TourPlanBuilder {
             }
         }
 
-        add(OnboardingStep.APP_MODE_CHOICE)
-        if (!signals.isLocal) {
-            add(OnboardingStep.STREAMING_SERVICE_CHOICE)
-            add(OnboardingStep.STREAMING_SETUP)
-        }
+        // Streaming is removed in this build: no app-mode or streaming steps in the tour.
         if (signals.isLocal && !signals.permissionsGranted) {
             add(OnboardingStep.PERMISSIONS)
         }

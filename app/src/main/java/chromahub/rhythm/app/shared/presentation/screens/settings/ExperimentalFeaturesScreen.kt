@@ -387,16 +387,6 @@ fun LabsSettingsScreen(
                             onToggleChange = { appSettings.setEnableAlbumEditing(it) },
                             settingKey = "enableAlbumEditing"
                         ),
-                        SettingItem(
-                            icon = MaterialSymbolIcon("cloud_queue"),
-                            title = context.getString(R.string.exp_go_mode),
-                            description = context.getString(R.string.exp_go_mode_desc),
-                            toggleState = appMode == "STREAMING",
-                            onToggleChange = { enabled ->
-                                appSettings.setAppMode(if (enabled) "STREAMING" else "LOCAL")
-                            },
-                            onClick = { onNavigateToGoSettings?.invoke() }
-                        )
                     )
                 )
             )
