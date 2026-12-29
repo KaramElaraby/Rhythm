@@ -65,7 +65,7 @@ fun MorphingPlayPauseButton(
     containerColor: Color = MaterialTheme.colorScheme.primary,
     contentColor: Color = MaterialTheme.colorScheme.onPrimary
 ) {
-    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided) }
+    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Square) }
     val morphPath = remember { Path() }
     val matrix = remember { Matrix() }
 

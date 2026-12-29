@@ -236,49 +236,13 @@ fun ExpressiveShapesSettingsScreen(onBackClick: () -> Unit) {
     // Define available shapes grouped by category
     val allShapes = remember {
         listOf(
-            // Basic Shapes
             ShapeOption("CIRCLE", "Circle", "A perfect circle", "Basic"),
             ShapeOption("SQUARE", "Square", "Rounded square", "Basic"),
             ShapeOption("OVAL", "Oval", "Elongated oval", "Basic"),
             ShapeOption("PILL", "Pill", "Capsule shape", "Basic"),
             ShapeOption("DIAMOND", "Diamond", "Diamond shape", "Basic"),
             ShapeOption("TRIANGLE", "Triangle", "Rounded triangle", "Basic"),
-            ShapeOption("PENTAGON", "Pentagon", "Five-sided polygon", "Basic"),
-            // Organic Shapes
-            ShapeOption("FLOWER", "Flower", "Flower with petals", "Organic"),
-            ShapeOption("CLOVER_4_LEAF", "4-Leaf Clover", "Four-leaf clover", "Organic"),
-            ShapeOption("CLOVER_8_LEAF", "8-Leaf Clover", "Eight-leaf clover", "Organic"),
-            ShapeOption("HEART", "Heart", "Heart shape", "Organic"),
-            ShapeOption("BUN", "Bun", "Bun/bread shape", "Organic"),
-            // Playful Shapes
-            ShapeOption("BOOM", "Boom", "Explosion shape", "Playful"),
-            ShapeOption("SOFT_BOOM", "Soft Boom", "Softer explosion", "Playful"),
-            ShapeOption("BURST", "Burst", "Starburst shape", "Playful"),
-            ShapeOption("SOFT_BURST", "Soft Burst", "Softer starburst", "Playful"),
-            ShapeOption("SUNNY", "Sunny", "Sun with rays", "Playful"),
-            ShapeOption("VERY_SUNNY", "Very Sunny", "Sun with more rays", "Playful"),
-            // Cookie Shapes
-            ShapeOption("COOKIE_4", "Cookie 4", "4-sided cookie", "Cookie"),
-            ShapeOption("COOKIE_6", "Cookie 6", "6-sided cookie", "Cookie"),
-            ShapeOption("COOKIE_7", "Cookie 7", "7-sided cookie", "Cookie"),
-            ShapeOption("COOKIE_9", "Cookie 9", "9-sided cookie", "Cookie"),
-            ShapeOption("COOKIE_12", "Cookie 12", "12-sided cookie", "Cookie"),
-            // Whimsical Shapes
-            ShapeOption("GHOSTISH", "Ghostish", "Ghost-like shape", "Whimsical"),
-            ShapeOption("PUFFY", "Puffy", "Cloud-like shape", "Whimsical"),
-            ShapeOption("PUFFY_DIAMOND", "Puffy Diamond", "Puffy diamond", "Whimsical"),
-            ShapeOption("BUN", "Bun", "Bun/bread shape", "Whimsical"),
-            ShapeOption("FAN", "Fan", "Fan shape", "Whimsical"),
-            ShapeOption("ARROW", "Arrow", "Arrow pointer", "Whimsical"),
-            // Special Shapes
-            ShapeOption("ARCH", "Arch", "Arch shape", "Special"),
-            ShapeOption("CLAM_SHELL", "Clam Shell", "Shell shape", "Special"),
-            ShapeOption("GEM", "Gem", "Gemstone shape", "Special"),
-            ShapeOption("SEMI_CIRCLE", "Semi Circle", "Half circle", "Special"),
-            ShapeOption("SLANTED", "Slanted", "Slanted square", "Special"),
-            // Pixel Shapes
-            ShapeOption("PIXEL_CIRCLE", "Pixel Circle", "Pixelated circle", "Pixel"),
-            ShapeOption("PIXEL_TRIANGLE", "Pixel Triangle", "Pixelated triangle", "Pixel")
+            ShapeOption("PENTAGON", "Pentagon", "Five-sided polygon", "Basic")
         )
     }
 
@@ -286,8 +250,8 @@ fun ExpressiveShapesSettingsScreen(onBackClick: () -> Unit) {
     val availableShapeIds = remember(allShapes) { allShapes.map { it.id }.toSet() }
     val legacyShapeReplacements = remember {
         mapOf(
-            "STAR" to "BURST",
-            "BUTTERFLY" to "FLOWER"
+            "STAR" to "PENTAGON",
+            "BUTTERFLY" to "OVAL"
         )
     }
 
@@ -306,25 +270,25 @@ fun ExpressiveShapesSettingsScreen(onBackClick: () -> Unit) {
             return if (mapped in availableShapeIds) mapped else fallback
         }
 
-        val sanitizedAlbumArt = sanitizeShapeId(shapeAlbumArt, "GHOSTISH")
+        val sanitizedAlbumArt = sanitizeShapeId(shapeAlbumArt, "SQUARE")
         if (sanitizedAlbumArt != shapeAlbumArt) appSettings.setExpressiveShapeAlbumArt(sanitizedAlbumArt)
 
-        val sanitizedPlayerArt = sanitizeShapeId(shapePlayerArt, "BUN")
+        val sanitizedPlayerArt = sanitizeShapeId(shapePlayerArt, "SQUARE")
         if (sanitizedPlayerArt != shapePlayerArt) appSettings.setExpressiveShapePlayerArt(sanitizedPlayerArt)
 
-        val sanitizedSongArt = sanitizeShapeId(shapeSongArt, "CLOVER_8_LEAF")
+        val sanitizedSongArt = sanitizeShapeId(shapeSongArt, "SQUARE")
         if (sanitizedSongArt != shapeSongArt) appSettings.setExpressiveShapeSongArt(sanitizedSongArt)
 
-        val sanitizedPlaylistArt = sanitizeShapeId(shapePlaylistArt, "CLOVER_4_LEAF")
+        val sanitizedPlaylistArt = sanitizeShapeId(shapePlaylistArt, "SQUARE")
         if (sanitizedPlaylistArt != shapePlaylistArt) appSettings.setExpressiveShapePlaylistArt(sanitizedPlaylistArt)
 
-        val sanitizedArtistArt = sanitizeShapeId(shapeArtistArt, "PIXEL_CIRCLE")
+        val sanitizedArtistArt = sanitizeShapeId(shapeArtistArt, "CIRCLE")
         if (sanitizedArtistArt != shapeArtistArt) appSettings.setExpressiveShapeArtistArt(sanitizedArtistArt)
 
-        val sanitizedPlayerControls = sanitizeShapeId(shapePlayerControls, "SUNNY")
+        val sanitizedPlayerControls = sanitizeShapeId(shapePlayerControls, "CIRCLE")
         if (sanitizedPlayerControls != shapePlayerControls) appSettings.setExpressiveShapePlayerControls(sanitizedPlayerControls)
 
-        val sanitizedMiniPlayer = sanitizeShapeId(shapeMiniPlayer, "COOKIE_4")
+        val sanitizedMiniPlayer = sanitizeShapeId(shapeMiniPlayer, "SQUARE")
         if (sanitizedMiniPlayer != shapeMiniPlayer) appSettings.setExpressiveShapeMiniPlayer(sanitizedMiniPlayer)
     }
     

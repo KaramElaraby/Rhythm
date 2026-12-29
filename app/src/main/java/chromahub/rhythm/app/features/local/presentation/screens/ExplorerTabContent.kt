@@ -807,7 +807,7 @@ fun SingleCardExplorerContent(
 
             if (!isInitialLoading && itemsForActivePath.isEmpty() && !isPathLoading) {
                 item {
-                    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.COOKIE_12)
+                    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.SQUARE)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

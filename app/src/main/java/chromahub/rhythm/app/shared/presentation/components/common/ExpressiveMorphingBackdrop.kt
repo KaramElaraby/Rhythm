@@ -45,17 +45,17 @@ import kotlin.math.sin
 
 private fun backdropPolygonsForStep(step: Int): List<RoundedPolygon> {
     val sets = listOf(
-        listOf(MaterialShapes.Sunny, MaterialShapes.Flower, MaterialShapes.Gem),
-        listOf(MaterialShapes.Cookie12Sided, MaterialShapes.Heart, MaterialShapes.Clover4Leaf),
-        listOf(MaterialShapes.SoftBurst, MaterialShapes.Clover8Leaf, MaterialShapes.PuffyDiamond),
-        listOf(MaterialShapes.Flower, MaterialShapes.Sunny, MaterialShapes.Heart),
-        listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Cookie6Sided, MaterialShapes.Gem),
-        listOf(MaterialShapes.Clover8Leaf, MaterialShapes.SoftBurst, MaterialShapes.Clover4Leaf),
-        listOf(MaterialShapes.SoftBoom, MaterialShapes.Gem, MaterialShapes.Sunny),
-        listOf(MaterialShapes.Cookie12Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Heart),
-        listOf(MaterialShapes.Sunny, MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst),
-        listOf(MaterialShapes.Flower, MaterialShapes.Heart, MaterialShapes.PuffyDiamond),
-        listOf(MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst, MaterialShapes.Clover4Leaf)
+        listOf(MaterialShapes.Circle, MaterialShapes.Oval, MaterialShapes.Oval),
+        listOf(MaterialShapes.Square, MaterialShapes.Oval, MaterialShapes.Oval),
+        listOf(MaterialShapes.Triangle, MaterialShapes.Oval, MaterialShapes.OvalDiamond),
+        listOf(MaterialShapes.Oval, MaterialShapes.Circle, MaterialShapes.Oval),
+        listOf(MaterialShapes.Square, MaterialShapes.Square, MaterialShapes.Oval),
+        listOf(MaterialShapes.Oval, MaterialShapes.Triangle, MaterialShapes.Oval),
+        listOf(MaterialShapes.Triangle, MaterialShapes.Oval, MaterialShapes.Circle),
+        listOf(MaterialShapes.Square, MaterialShapes.Oval, MaterialShapes.Oval),
+        listOf(MaterialShapes.Circle, MaterialShapes.Square, MaterialShapes.Triangle),
+        listOf(MaterialShapes.Oval, MaterialShapes.Oval, MaterialShapes.OvalDiamond),
+        listOf(MaterialShapes.Square, MaterialShapes.Triangle, MaterialShapes.Oval)
     )
     return sets[((step % sets.size) + sets.size) % sets.size]
 }

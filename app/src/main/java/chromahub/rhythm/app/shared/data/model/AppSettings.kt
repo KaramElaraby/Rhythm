@@ -7185,7 +7185,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     }
     
     // Individual shape settings for each artwork target
-    private val _expressiveShapeAlbumArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_ALBUM_ART, "GHOSTISH") ?: "GHOSTISH")
+    private val _expressiveShapeAlbumArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_ALBUM_ART, "SQUARE") ?: "SQUARE")
     val expressiveShapeAlbumArt: StateFlow<String> = _expressiveShapeAlbumArt.asStateFlow()
     fun setExpressiveShapeAlbumArt(value: String) {
         _expressiveShapeAlbumArt.value = value
@@ -7196,7 +7196,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         }
     }
     
-    private val _expressiveShapePlayerArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_PLAYER_ART, "BUN") ?: "BUN")
+    private val _expressiveShapePlayerArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_PLAYER_ART, "SQUARE") ?: "SQUARE")
     val expressiveShapePlayerArt: StateFlow<String> = _expressiveShapePlayerArt.asStateFlow()
     fun setExpressiveShapePlayerArt(value: String) {
         _expressiveShapePlayerArt.value = value
@@ -7206,7 +7206,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         }
     }
     
-    private val _expressiveShapeSongArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_SONG_ART, "CLOVER_8_LEAF") ?: "CLOVER_8_LEAF")
+    private val _expressiveShapeSongArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_SONG_ART, "SQUARE") ?: "SQUARE")
     val expressiveShapeSongArt: StateFlow<String> = _expressiveShapeSongArt.asStateFlow()
     fun setExpressiveShapeSongArt(value: String) {
         _expressiveShapeSongArt.value = value
@@ -7216,7 +7216,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         }
     }
     
-    private val _expressiveShapePlaylistArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_PLAYLIST_ART, "CLOVER_4_LEAF") ?: "CLOVER_4_LEAF")
+    private val _expressiveShapePlaylistArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_PLAYLIST_ART, "SQUARE") ?: "SQUARE")
     val expressiveShapePlaylistArt: StateFlow<String> = _expressiveShapePlaylistArt.asStateFlow()
     fun setExpressiveShapePlaylistArt(value: String) {
         _expressiveShapePlaylistArt.value = value
@@ -7226,7 +7226,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         }
     }
     
-    private val _expressiveShapeArtistArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_ARTIST_ART, "PIXEL_CIRCLE") ?: "PIXEL_CIRCLE")
+    private val _expressiveShapeArtistArt = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_ARTIST_ART, "CIRCLE") ?: "CIRCLE")
     val expressiveShapeArtistArt: StateFlow<String> = _expressiveShapeArtistArt.asStateFlow()
     fun setExpressiveShapeArtistArt(value: String) {
         _expressiveShapeArtistArt.value = value
@@ -7236,7 +7236,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         }
     }
     
-    private val _expressiveShapePlayerControls = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_PLAYER_CONTROLS, "SUNNY") ?: "SUNNY")
+    private val _expressiveShapePlayerControls = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_PLAYER_CONTROLS, "CIRCLE") ?: "CIRCLE")
     val expressiveShapePlayerControls: StateFlow<String> = _expressiveShapePlayerControls.asStateFlow()
     fun setExpressiveShapePlayerControls(value: String) {
         _expressiveShapePlayerControls.value = value
@@ -7246,7 +7246,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         }
     }
     
-    private val _expressiveShapeMiniPlayer = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_MINI_PLAYER, "COOKIE_4") ?: "COOKIE_4")
+    private val _expressiveShapeMiniPlayer = MutableStateFlow(prefs.getString(KEY_EXPRESSIVE_SHAPE_MINI_PLAYER, "SQUARE") ?: "SQUARE")
     val expressiveShapeMiniPlayer: StateFlow<String> = _expressiveShapeMiniPlayer.asStateFlow()
     fun setExpressiveShapeMiniPlayer(value: String) {
         _expressiveShapeMiniPlayer.value = value
@@ -7262,47 +7262,47 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun applyExpressiveShapePreset(preset: String) {
         when (preset) {
             "DEFAULT" -> {
-                _expressiveShapeAlbumArt.value = "GHOSTISH"
-                _expressiveShapePlayerArt.value = "BUN"
-                _expressiveShapeSongArt.value = "CLOVER_8_LEAF"
-                _expressiveShapePlaylistArt.value = "CLOVER_4_LEAF"
-                _expressiveShapeArtistArt.value = "PIXEL_CIRCLE"
-                _expressiveShapePlayerControls.value = "SUNNY"
-                _expressiveShapeMiniPlayer.value = "COOKIE_4"
+                _expressiveShapeAlbumArt.value = "SQUARE"
+                _expressiveShapePlayerArt.value = "SQUARE"
+                _expressiveShapeSongArt.value = "SQUARE"
+                _expressiveShapePlaylistArt.value = "SQUARE"
+                _expressiveShapeArtistArt.value = "CIRCLE"
+                _expressiveShapePlayerControls.value = "CIRCLE"
+                _expressiveShapeMiniPlayer.value = "SQUARE"
             }
             "FRIENDLY" -> {
-                _expressiveShapeAlbumArt.value = "CLOVER_8_LEAF"
-                _expressiveShapePlayerArt.value = "CLOVER_8_LEAF"
-                _expressiveShapeSongArt.value = "COOKIE_6"
+                _expressiveShapeAlbumArt.value = "OVAL"
+                _expressiveShapePlayerArt.value = "OVAL"
+                _expressiveShapeSongArt.value = "OVAL"
                 _expressiveShapePlaylistArt.value = "OVAL"
-                _expressiveShapeArtistArt.value = "HEART"
+                _expressiveShapeArtistArt.value = "CIRCLE"
                 _expressiveShapePlayerControls.value = "CIRCLE"
                 _expressiveShapeMiniPlayer.value = "OVAL"
             }
             "MODERN" -> {
-                _expressiveShapeAlbumArt.value = "SLANTED"
-                _expressiveShapePlayerArt.value = "SLANTED"
-                _expressiveShapeSongArt.value = "COOKIE_7"
+                _expressiveShapeAlbumArt.value = "SQUARE"
+                _expressiveShapePlayerArt.value = "SQUARE"
+                _expressiveShapeSongArt.value = "SQUARE"
                 _expressiveShapePlaylistArt.value = "DIAMOND"
-                _expressiveShapeArtistArt.value = "CIRCLE"
-                _expressiveShapePlayerControls.value = "PENTAGON"
-                _expressiveShapeMiniPlayer.value = "SLANTED"
+                _expressiveShapeArtistArt.value = "SQUARE"
+                _expressiveShapePlayerControls.value = "CIRCLE"
+                _expressiveShapeMiniPlayer.value = "SQUARE"
             }
             "PLAYFUL" -> {
-                _expressiveShapeAlbumArt.value = "FLOWER"
-                _expressiveShapePlayerArt.value = "SOFT_BURST"
-                _expressiveShapeSongArt.value = "COOKIE_6"
-                _expressiveShapePlaylistArt.value = "CLOVER_4_LEAF"
-                _expressiveShapeArtistArt.value = "HEART"
-                _expressiveShapePlayerControls.value = "SUNNY"
-                _expressiveShapeMiniPlayer.value = "CLOVER_8_LEAF"
+                _expressiveShapeAlbumArt.value = "PILL"
+                _expressiveShapePlayerArt.value = "PILL"
+                _expressiveShapeSongArt.value = "OVAL"
+                _expressiveShapePlaylistArt.value = "DIAMOND"
+                _expressiveShapeArtistArt.value = "CIRCLE"
+                _expressiveShapePlayerControls.value = "TRIANGLE"
+                _expressiveShapeMiniPlayer.value = "PILL"
             }
             "ORGANIC" -> {
-                _expressiveShapeAlbumArt.value = "CLOVER_4_LEAF"
-                _expressiveShapePlayerArt.value = "FLOWER"
-                _expressiveShapeSongArt.value = "CLOVER_8_LEAF"
-                _expressiveShapePlaylistArt.value = "COOKIE_4"
-                _expressiveShapeArtistArt.value = "OVAL"
+                _expressiveShapeAlbumArt.value = "OVAL"
+                _expressiveShapePlayerArt.value = "OVAL"
+                _expressiveShapeSongArt.value = "OVAL"
+                _expressiveShapePlaylistArt.value = "PILL"
+                _expressiveShapeArtistArt.value = "CIRCLE"
                 _expressiveShapePlayerControls.value = "CIRCLE"
                 _expressiveShapeMiniPlayer.value = "OVAL"
             }
@@ -7316,22 +7316,22 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
                 _expressiveShapeMiniPlayer.value = "SQUARE"
             }
             "RETRO" -> {
-                _expressiveShapeAlbumArt.value = "PIXEL_CIRCLE"
-                _expressiveShapePlayerArt.value = "PIXEL_CIRCLE"
-                _expressiveShapeSongArt.value = "SQUARE"
-                _expressiveShapePlaylistArt.value = "PIXEL_TRIANGLE"
-                _expressiveShapeArtistArt.value = "PIXEL_CIRCLE"
-                _expressiveShapePlayerControls.value = "PIXEL_CIRCLE"
+                _expressiveShapeAlbumArt.value = "PENTAGON"
+                _expressiveShapePlayerArt.value = "PENTAGON"
+                _expressiveShapeSongArt.value = "TRIANGLE"
+                _expressiveShapePlaylistArt.value = "PENTAGON"
+                _expressiveShapeArtistArt.value = "CIRCLE"
+                _expressiveShapePlayerControls.value = "TRIANGLE"
                 _expressiveShapeMiniPlayer.value = "SQUARE"
             }
             "CHEERFUL" -> {
-                _expressiveShapeAlbumArt.value = "FLOWER"
-                _expressiveShapePlayerArt.value = "SUNNY"
-                _expressiveShapeSongArt.value = "PUFFY"
-                _expressiveShapePlaylistArt.value = "CLOVER_4_LEAF"
-                _expressiveShapeArtistArt.value = "HEART"
+                _expressiveShapeAlbumArt.value = "CIRCLE"
+                _expressiveShapePlayerArt.value = "CIRCLE"
+                _expressiveShapeSongArt.value = "OVAL"
+                _expressiveShapePlaylistArt.value = "PILL"
+                _expressiveShapeArtistArt.value = "CIRCLE"
                 _expressiveShapePlayerControls.value = "CIRCLE"
-                _expressiveShapeMiniPlayer.value = "PUFFY"
+                _expressiveShapeMiniPlayer.value = "CIRCLE"
             }
             // CUSTOM - don't change individual shapes
         }
@@ -7369,12 +7369,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
      */
     fun randomizeExpressiveShapes() {
         val allShapes = listOf(
-            "CIRCLE", "SQUARE", "OVAL", "PILL", "DIAMOND", "TRIANGLE", "PENTAGON",
-            "FLOWER", "CLOVER_4_LEAF", "CLOVER_8_LEAF", "HEART", "BOOM", "SOFT_BOOM",
-            "BURST", "SOFT_BURST", "SUNNY", "VERY_SUNNY",
-            "COOKIE_4", "COOKIE_6", "COOKIE_7", "COOKIE_9", "COOKIE_12",
-            "GHOSTISH", "PUFFY", "PUFFY_DIAMOND", "BUN", "FAN",
-            "ARCH", "CLAM_SHELL", "GEM", "SLANTED", "PIXEL_CIRCLE", "PIXEL_TRIANGLE"
+            "CIRCLE", "SQUARE", "OVAL", "PILL", "DIAMOND", "TRIANGLE", "PENTAGON"
         )
         
         _expressiveShapeAlbumArt.value = allShapes.random()

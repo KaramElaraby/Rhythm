@@ -95,34 +95,6 @@ private fun getShapeById(shapeId: String): RoundedPolygon? {
         "DIAMOND" -> MaterialShapes.Diamond
         "TRIANGLE" -> MaterialShapes.Triangle
         "PENTAGON" -> MaterialShapes.Pentagon
-        "FLOWER" -> MaterialShapes.Flower
-        "CLOVER_4_LEAF" -> MaterialShapes.Clover4Leaf
-        "CLOVER_8_LEAF" -> MaterialShapes.Clover8Leaf
-        "HEART" -> MaterialShapes.Heart
-        "BOOM" -> MaterialShapes.Boom
-        "SOFT_BOOM" -> MaterialShapes.SoftBoom
-        "BURST" -> MaterialShapes.Burst
-        "SOFT_BURST" -> MaterialShapes.SoftBurst
-        "SUNNY" -> MaterialShapes.Sunny
-        "VERY_SUNNY" -> MaterialShapes.VerySunny
-        "COOKIE_4" -> MaterialShapes.Cookie4Sided
-        "COOKIE_6" -> MaterialShapes.Cookie6Sided
-        "COOKIE_7" -> MaterialShapes.Cookie7Sided
-        "COOKIE_9" -> MaterialShapes.Cookie9Sided
-        "COOKIE_12" -> MaterialShapes.Cookie12Sided
-        "GHOSTISH" -> MaterialShapes.Ghostish
-        "PUFFY" -> MaterialShapes.Puffy
-        "PUFFY_DIAMOND" -> MaterialShapes.PuffyDiamond
-        "BUN" -> MaterialShapes.Bun
-        "FAN" -> MaterialShapes.Fan
-        "ARROW" -> MaterialShapes.Arrow
-        "ARCH" -> MaterialShapes.Arch
-        "CLAM_SHELL" -> MaterialShapes.ClamShell
-        "GEM" -> MaterialShapes.Gem
-        "SEMI_CIRCLE" -> MaterialShapes.SemiCircle
-        "SLANTED" -> MaterialShapes.Slanted
-        "PIXEL_CIRCLE" -> MaterialShapes.PixelCircle
-        "PIXEL_TRIANGLE" -> MaterialShapes.PixelTriangle
         else -> null
     }
 }
@@ -137,7 +109,7 @@ private fun getDefaultShapeForTarget(target: ExpressiveShapeTarget): Shape {
         ExpressiveShapeTarget.SONG_ART -> RoundedCornerShape(16.dp)
         ExpressiveShapeTarget.PLAYLIST_ART -> RoundedCornerShape(20.dp)
         ExpressiveShapeTarget.ARTIST_ART -> CircleShape
-        ExpressiveShapeTarget.PLAYER_CONTROLS -> MaterialShapes.Sunny.toComposeShape()
+        ExpressiveShapeTarget.PLAYER_CONTROLS -> CircleShape
         ExpressiveShapeTarget.MINI_PLAYER -> RoundedCornerShape(16.dp)
     }
 }
@@ -232,13 +204,7 @@ object ExpressiveShapeProvider {
      */
     fun getAllShapeIds(): List<String> {
         return listOf(
-            "CIRCLE", "SQUARE", "OVAL", "PILL", "DIAMOND", "TRIANGLE", "PENTAGON",
-            "FLOWER", "CLOVER_4_LEAF", "CLOVER_8_LEAF", "HEART",
-            "BOOM", "SOFT_BOOM", "BURST", "SOFT_BURST", "SUNNY", "VERY_SUNNY",
-            "COOKIE_4", "COOKIE_6", "COOKIE_7", "COOKIE_9", "COOKIE_12",
-            "GHOSTISH", "PUFFY", "PUFFY_DIAMOND", "BUN", "FAN", "ARROW",
-            "ARCH", "CLAM_SHELL", "GEM", "SEMI_CIRCLE", "SLANTED",
-            "PIXEL_CIRCLE", "PIXEL_TRIANGLE"
+            "CIRCLE", "SQUARE", "OVAL", "PILL", "DIAMOND", "TRIANGLE", "PENTAGON"
         )
     }
 }

@@ -603,7 +603,7 @@ internal fun ReRhythmTopArtistsSlide(
     val secondaryText = palette.secondaryText
     val heroShape = rememberExpressiveShapeFor(
         ExpressiveShapeTarget.ARTIST_ART,
-        MaterialShapes.Cookie9Sided.toShape()
+        MaterialShapes.Square.toShape()
     )
     val hero = reRhythm.topArtists.firstOrNull()
 
@@ -721,7 +721,7 @@ internal fun ReRhythmTopAlbumsSlide(reRhythm: ReRhythm, palette: StoryPalette, p
     val headline = palette.foreground
     val albums = reRhythm.topAlbums
     val hero = albums.firstOrNull()
-    val rankShape = MaterialShapes.Cookie9Sided.toShape()
+    val rankShape = MaterialShapes.Square.toShape()
 
     StoryAdaptivePage(extraTopPadding = 24.dp, maxTwoColumnWidth = 920.dp) { metrics, twoColumns ->
         val heroCap = when {
@@ -1326,7 +1326,7 @@ internal fun ReRhythmPersonalitySlide(reRhythm: ReRhythm, palette: StoryPalette,
     val accent = palette.container
     val chipInk = palette.foreground
     val body = palette.secondaryText
-    val heroShape = MaterialShapes.Cookie9Sided.toShape()
+    val heroShape = MaterialShapes.Square.toShape()
     val focusYear = reRhythm.topReleaseYear
     val displayYear = focusYear ?: reRhythm.year
     val decade = reRhythm.topDecade?.decade ?: focusYear?.let { (it / 10) * 10 }

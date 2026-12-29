@@ -1694,7 +1694,7 @@ fun PlaylistDetailScreen(
                                         .fillParentMaxHeight(),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.COOKIE_12)
+                                    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.SQUARE)
                                     Card(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -2241,7 +2241,7 @@ fun PlaylistDetailScreen(
                                 .fillParentMaxHeight(),
                             contentAlignment = Alignment.Center
                         ) {
-                            val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.COOKIE_12)
+                            val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.SQUARE)
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()

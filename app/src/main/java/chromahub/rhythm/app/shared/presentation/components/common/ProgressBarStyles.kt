@@ -102,51 +102,27 @@ enum class ThumbStyle(val shapeId: String?, val sizeScale: Float = 1f) {
     DEFAULT(null),
     CIRCLE("CIRCLE"),
     SQUARE("SQUARE"),
+    OVAL("OVAL"),
     PILL("PILL", 1.25f),
     DIAMOND("DIAMOND", 1.25f),
-    FLOWER("FLOWER", 1.25f),
-    HEART("HEART", 1.25f),
-    COOKIE("COOKIE_6", 1.25f),
-    PUFFY("PUFFY", 1.25f),
-    CLOVER("CLOVER_4_LEAF", 1.25f),
-    CLOVER_8("CLOVER_8_LEAF", 1.25f),
-    BURST("BURST", 1.25f),
-    SOFT_BURST("SOFT_BURST", 1.25f),
-    SUNNY("SUNNY", 1.25f),
-    BOOM("BOOM", 1.25f),
-    PUFFY_DIAMOND("PUFFY_DIAMOND", 1.25f),
-    GEM("GEM", 1.25f),
     TRIANGLE("TRIANGLE", 1.25f),
-    PENTAGON("PENTAGON", 1.25f),
-    COOKIE_12("COOKIE_12", 1.25f),
-    CLAM_SHELL("CLAM_SHELL", 1.25f);
+    PENTAGON("PENTAGON", 1.25f);
 
     companion object {
         /** Resolves a stored style name, mapping legacy names to the M3 set. */
         fun fromStorage(value: String?): ThumbStyle = when (value) {
             "NONE" -> NONE
-            "DEFAULT", "GLOW", "ARROW" -> DEFAULT
-            "OUTLINE", "DOT", "RING" -> CIRCLE
+            "DEFAULT", "GLOW", "ARROW", "BURST", "SOFT_BURST", "SUNNY", "BOOM", "GEM",
+            "PUFFY", "PUFFY_DIAMOND", "CLAM_SHELL" -> DEFAULT
+            "OUTLINE", "DOT", "RING", "FLOWER", "HEART", "CLOVER", "CLOVER_8",
+            "COOKIE", "COOKIE_12" -> CIRCLE
             "CIRCLE" -> CIRCLE
             "SQUARE" -> SQUARE
+            "OVAL" -> OVAL
             "PILL", "LINE" -> PILL
             "DIAMOND" -> DIAMOND
-            "FLOWER" -> FLOWER
-            "HEART" -> HEART
-            "COOKIE" -> COOKIE
-            "PUFFY" -> PUFFY
-            "CLOVER" -> CLOVER
-            "CLOVER_8" -> CLOVER_8
-            "BURST" -> BURST
-            "SOFT_BURST" -> SOFT_BURST
-            "SUNNY" -> SUNNY
-            "BOOM" -> BOOM
-            "PUFFY_DIAMOND" -> PUFFY_DIAMOND
-            "GEM" -> GEM
             "TRIANGLE" -> TRIANGLE
             "PENTAGON" -> PENTAGON
-            "COOKIE_12" -> COOKIE_12
-            "CLAM_SHELL" -> CLAM_SHELL
             else -> DEFAULT
         }
     }

@@ -98,18 +98,13 @@ object LyricsShareCardRenderer {
     private const val MAX_CARD_HEIGHT = 1680
 
     val innerShapeIds = listOf(
-        "SUNNY",
-        "FLOWER",
-        "CLOVER_4_LEAF",
-        "CLOVER_8_LEAF",
-        "SOFT_BURST",
-        "PENTAGON",
-        "COOKIE_4",
-        "COOKIE_6",
-        "SOFT_BOOM",
-        "ARCH",
+        "CIRCLE",
+        "SQUARE",
+        "OVAL",
         "PILL",
-        "SQUARE"
+        "DIAMOND",
+        "TRIANGLE",
+        "PENTAGON"
     )
 
     fun randomInnerShapeId(exclude: String? = null): String {
@@ -602,31 +597,31 @@ object LyricsShareCardRenderer {
         "DIAMOND" -> MaterialShapes.Diamond
         "TRIANGLE" -> MaterialShapes.Triangle
         "PENTAGON" -> MaterialShapes.Pentagon
-        "FLOWER" -> MaterialShapes.Flower
-        "CLOVER_4_LEAF" -> MaterialShapes.Clover4Leaf
-        "CLOVER_8_LEAF" -> MaterialShapes.Clover8Leaf
-        "HEART" -> MaterialShapes.Heart
-        "BOOM" -> MaterialShapes.Boom
-        "SOFT_BOOM" -> MaterialShapes.SoftBoom
-        "BURST" -> MaterialShapes.Burst
-        "SOFT_BURST" -> MaterialShapes.SoftBurst
-        "SUNNY" -> MaterialShapes.Sunny
-        "VERY_SUNNY" -> MaterialShapes.VerySunny
-        "COOKIE_4" -> MaterialShapes.Cookie4Sided
-        "COOKIE_6" -> MaterialShapes.Cookie6Sided
-        "COOKIE_7" -> MaterialShapes.Cookie7Sided
-        "COOKIE_9" -> MaterialShapes.Cookie9Sided
-        "COOKIE_12" -> MaterialShapes.Cookie12Sided
-        "GHOSTISH" -> MaterialShapes.Ghostish
-        "PUFFY" -> MaterialShapes.Puffy
-        "PUFFY_DIAMOND" -> MaterialShapes.PuffyDiamond
-        "BUN" -> MaterialShapes.Bun
-        "FAN" -> MaterialShapes.Fan
-        "ARROW" -> MaterialShapes.Arrow
-        "ARCH" -> MaterialShapes.Arch
-        "CLAM_SHELL" -> MaterialShapes.ClamShell
-        "GEM" -> MaterialShapes.Gem
-        "SEMI_CIRCLE" -> MaterialShapes.SemiCircle
+        "FLOWER" -> MaterialShapes.Oval
+        "CLOVER_4_LEAF" -> MaterialShapes.Oval
+        "CLOVER_8_LEAF" -> MaterialShapes.Oval
+        "HEART" -> MaterialShapes.Oval
+        "BOOM" -> MaterialShapes.Triangle
+        "SOFT_BOOM" -> MaterialShapes.Triangle
+        "BURST" -> MaterialShapes.Triangle
+        "SOFT_BURST" -> MaterialShapes.Triangle
+        "SUNNY" -> MaterialShapes.Circle
+        "VERY_SUNNY" -> MaterialShapes.Circle
+        "COOKIE_4" -> MaterialShapes.Square
+        "COOKIE_6" -> MaterialShapes.Square
+        "COOKIE_7" -> MaterialShapes.Square
+        "COOKIE_9" -> MaterialShapes.Square
+        "COOKIE_12" -> MaterialShapes.Square
+        "GHOSTISH" -> MaterialShapes.Pentagon
+        "PUFFY" -> MaterialShapes.Oval
+        "PUFFY_DIAMOND" -> MaterialShapes.OvalDiamond
+        "BUN" -> MaterialShapes.Pentagon
+        "FAN" -> MaterialShapes.Pentagon
+        "ARROW" -> MaterialShapes.Pentagon
+        "ARCH" -> MaterialShapes.Pentagon
+        "CLAM_SHELL" -> MaterialShapes.Pentagon
+        "GEM" -> MaterialShapes.Oval
+        "SEMI_CIRCLE" -> MaterialShapes.Pentagon
         else -> null
     }
 

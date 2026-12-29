@@ -1274,24 +1274,11 @@ fun ThumbStyleBottomSheet(
         ThumbStyleOption("DEFAULT", "Default", MaterialSymbolIcon("fiber_manual_record"), "Official M3 slider thumb"),
         ThumbStyleOption("CIRCLE", "Circle", MaterialSymbolIcon("circle"), "M3 circle"),
         ThumbStyleOption("SQUARE", "Square", MaterialSymbolIcon("crop_square"), "M3 rounded square"),
+        ThumbStyleOption("OVAL", "Oval", MaterialSymbolIcon("radio_button_unchecked"), "M3 oval"),
         ThumbStyleOption("PILL", "Pill", MaterialSymbolIcon("rounded_corner"), "M3 pill"),
         ThumbStyleOption("DIAMOND", "Diamond", MaterialSymbolIcon("diamond"), "M3 diamond"),
-        ThumbStyleOption("FLOWER", "Flower", MaterialSymbolIcon("local_florist"), "M3 flower"),
-        ThumbStyleOption("HEART", "Heart", MaterialSymbolIcon("favorite"), "M3 heart"),
-        ThumbStyleOption("COOKIE", "Cookie", MaterialSymbolIcon("cookie"), "M3 6-sided cookie"),
-        ThumbStyleOption("PUFFY", "Puffy", MaterialSymbolIcon("cloud"), "M3 puffy"),
-        ThumbStyleOption("CLOVER", "Clover", MaterialSymbolIcon("eco"), "M3 4-leaf clover"),
-        ThumbStyleOption("CLOVER_8", "Clover 8", MaterialSymbolIcon("spa"), "M3 8-leaf clover"),
-        ThumbStyleOption("BURST", "Burst", MaterialSymbolIcon("star"), "M3 burst"),
-        ThumbStyleOption("SOFT_BURST", "Soft Burst", MaterialSymbolIcon("blur_on"), "M3 soft burst"),
-        ThumbStyleOption("SUNNY", "Sunny", MaterialSymbolIcon("wb_sunny"), "M3 sunny"),
-        ThumbStyleOption("BOOM", "Boom", MaterialSymbolIcon("flare"), "M3 boom"),
-        ThumbStyleOption("PUFFY_DIAMOND", "Puffy Diamond", MaterialSymbolIcon("cloud_circle"), "M3 puffy diamond"),
-        ThumbStyleOption("GEM", "Gem", MaterialSymbolIcon("diamond"), "M3 gem"),
         ThumbStyleOption("TRIANGLE", "Triangle", MaterialSymbolIcon("change_history"), "M3 triangle"),
-        ThumbStyleOption("PENTAGON", "Pentagon", MaterialSymbolIcon("pentagon"), "M3 pentagon"),
-        ThumbStyleOption("COOKIE_12", "Cookie 12", MaterialSymbolIcon("cookie"), "M3 12-sided cookie"),
-        ThumbStyleOption("CLAM_SHELL", "Clam", MaterialSymbolIcon("water_drop"), "M3 clam shell")
+        ThumbStyleOption("PENTAGON", "Pentagon", MaterialSymbolIcon("pentagon"), "M3 pentagon")
     )
 
     RhythmAdaptiveModalSheet(

@@ -323,7 +323,7 @@ fun DeviceConfigurationBottomSheet(
                 // Devices List
                 if (userDevices.isEmpty()) {
                     // Empty state matching LibraryScreen
-                    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.COOKIE_12)
+                    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.SQUARE)
 
                     Box(
                         modifier = Modifier
@@ -976,7 +976,7 @@ internal fun DeviceCard(
     onDelete: () -> Unit,
     onConfigureAutoEQ: () -> Unit
 ) {
-    val deviceShape = rememberExpressiveShape(ExpressiveMaterialShape.COOKIE_4)
+    val deviceShape = rememberExpressiveShape(ExpressiveMaterialShape.SQUARE)
 
     Card(
         onClick = onSelect,

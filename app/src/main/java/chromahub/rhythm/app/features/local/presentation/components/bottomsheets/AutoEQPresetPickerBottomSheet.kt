@@ -481,7 +481,7 @@ fun AutoEQPresetPickerBottomSheet(
                                     ),
                                     label = "autoEQEmptyAlpha"
                                 )
-                                val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.COOKIE_12)
+                                val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.SQUARE)
 
                                 Box(
                                     modifier = Modifier

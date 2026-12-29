@@ -3409,7 +3409,7 @@ private fun ModernEmptyState(
     subtitle: String,
     iconSize: Dp = 32.dp
 ) {
-    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.COOKIE_12)
+    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.SQUARE)
     ExpressiveCard(
         modifier = Modifier
             .fillMaxWidth()

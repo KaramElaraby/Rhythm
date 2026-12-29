@@ -4631,7 +4631,7 @@ fun EmptyState(
         ),
         label = "alphaAnimation"
     )
-    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.COOKIE_12)
+    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.SQUARE)
 
     Box(
         modifier = Modifier

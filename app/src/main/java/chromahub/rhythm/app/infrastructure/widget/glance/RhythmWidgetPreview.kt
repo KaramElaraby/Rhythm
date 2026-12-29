@@ -374,8 +374,8 @@ private fun CookieWidgetMockup(
     heightDp: Int,
     isPlaying: Boolean = true
 ) {
-    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.COOKIE_12)
-    val sunnyShape = rememberExpressiveShape(ExpressiveMaterialShape.SUNNY)
+    val cookieShape = rememberExpressiveShape(ExpressiveMaterialShape.SQUARE)
+    val sunnyShape = rememberExpressiveShape(ExpressiveMaterialShape.CIRCLE)
     val square = minOf(widthDp, heightDp)
     val scale = square / 100f
 

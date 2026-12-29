@@ -41,47 +41,7 @@ enum class ExpressiveMaterialShape(
     PILL("Pill", "A pill/capsule shape", ShapeCategory.BASIC),
     DIAMOND("Diamond", "A classic diamond shape", ShapeCategory.BASIC),
     TRIANGLE("Triangle", "A rounded triangle shape", ShapeCategory.BASIC),
-    PENTAGON("Pentagon", "A five-sided polygon", ShapeCategory.BASIC),
-    
-    // Organic/Nature Shapes
-    FLOWER("Flower", "A flower shape with petals", ShapeCategory.ORGANIC),
-    CLOVER_4_LEAF("4-Leaf Clover", "A four-leaf clover shape", ShapeCategory.ORGANIC),
-    CLOVER_8_LEAF("8-Leaf Clover", "An eight-leaf clover shape", ShapeCategory.ORGANIC),
-    HEART("Heart", "A heart shape", ShapeCategory.ORGANIC),
-    
-    // Playful Shapes
-    BOOM("Boom", "An explosion/boom shape", ShapeCategory.PLAYFUL),
-    SOFT_BOOM("Soft Boom", "A softer explosion shape", ShapeCategory.PLAYFUL),
-    BURST("Burst", "A starburst shape", ShapeCategory.PLAYFUL),
-    SOFT_BURST("Soft Burst", "A softer starburst shape", ShapeCategory.PLAYFUL),
-    SUNNY("Sunny", "A sun-like shape with rays", ShapeCategory.PLAYFUL),
-    VERY_SUNNY("Very Sunny", "A sun with more rays", ShapeCategory.PLAYFUL),
-    
-    // Cookie Shapes
-    COOKIE_4("Cookie 4", "A 4-sided cookie shape", ShapeCategory.COOKIE),
-    COOKIE_6("Cookie 6", "A 6-sided cookie shape", ShapeCategory.COOKIE),
-    COOKIE_7("Cookie 7", "A 7-sided cookie shape", ShapeCategory.COOKIE),
-    COOKIE_9("Cookie 9", "A 9-sided cookie shape", ShapeCategory.COOKIE),
-    COOKIE_12("Cookie 12", "A 12-sided cookie shape", ShapeCategory.COOKIE),
-    
-    // Fun/Whimsical Shapes
-    GHOSTISH("Ghostish", "A ghost-like shape", ShapeCategory.WHIMSICAL),
-    PUFFY("Puffy", "A puffy cloud-like shape", ShapeCategory.WHIMSICAL),
-    PUFFY_DIAMOND("Puffy Diamond", "A puffy diamond shape", ShapeCategory.WHIMSICAL),
-    BUN("Bun", "A bun/bread shape", ShapeCategory.WHIMSICAL),
-    FAN("Fan", "A fan shape", ShapeCategory.WHIMSICAL),
-    ARROW("Arrow", "An arrow pointer shape", ShapeCategory.WHIMSICAL),
-    
-    // Special Shapes
-    ARCH("Arch", "An arch shape", ShapeCategory.SPECIAL),
-    CLAM_SHELL("Clam Shell", "A clam shell shape", ShapeCategory.SPECIAL),
-    GEM("Gem", "A gemstone shape", ShapeCategory.SPECIAL),
-    SEMI_CIRCLE("Semi Circle", "A half circle shape", ShapeCategory.SPECIAL),
-    SLANTED("Slanted", "A slanted square shape", ShapeCategory.SPECIAL),
-    
-    // Pixel Art Shapes
-    PIXEL_CIRCLE("Pixel Circle", "A pixelated circle", ShapeCategory.PIXEL),
-    PIXEL_TRIANGLE("Pixel Triangle", "A pixelated triangle", ShapeCategory.PIXEL);
+    PENTAGON("Pentagon", "A five-sided polygon", ShapeCategory.BASIC);
     
     /**
      * Get the corresponding MaterialShapes RoundedPolygon
@@ -95,34 +55,6 @@ enum class ExpressiveMaterialShape(
             DIAMOND -> MaterialShapes.Diamond
             TRIANGLE -> MaterialShapes.Triangle
             PENTAGON -> MaterialShapes.Pentagon
-            FLOWER -> MaterialShapes.Flower
-            CLOVER_4_LEAF -> MaterialShapes.Clover4Leaf
-            CLOVER_8_LEAF -> MaterialShapes.Clover8Leaf
-            HEART -> MaterialShapes.Heart
-            BOOM -> MaterialShapes.Boom
-            SOFT_BOOM -> MaterialShapes.SoftBoom
-            BURST -> MaterialShapes.Burst
-            SOFT_BURST -> MaterialShapes.SoftBurst
-            SUNNY -> MaterialShapes.Sunny
-            VERY_SUNNY -> MaterialShapes.VerySunny
-            COOKIE_4 -> MaterialShapes.Cookie4Sided
-            COOKIE_6 -> MaterialShapes.Cookie6Sided
-            COOKIE_7 -> MaterialShapes.Cookie7Sided
-            COOKIE_9 -> MaterialShapes.Cookie9Sided
-            COOKIE_12 -> MaterialShapes.Cookie12Sided
-            GHOSTISH -> MaterialShapes.Ghostish
-            PUFFY -> MaterialShapes.Puffy
-            PUFFY_DIAMOND -> MaterialShapes.PuffyDiamond
-            BUN -> MaterialShapes.Bun
-            FAN -> MaterialShapes.Fan
-            ARROW -> MaterialShapes.Arrow
-            ARCH -> MaterialShapes.Arch
-            CLAM_SHELL -> MaterialShapes.ClamShell
-            GEM -> MaterialShapes.Gem
-            SEMI_CIRCLE -> MaterialShapes.SemiCircle
-            SLANTED -> MaterialShapes.Slanted
-            PIXEL_CIRCLE -> MaterialShapes.PixelCircle
-            PIXEL_TRIANGLE -> MaterialShapes.PixelTriangle
         }
     }
 }
@@ -131,13 +63,6 @@ enum class ExpressiveMaterialShape(
  * Category for grouping shapes in the UI
  */
 enum class ShapeCategory(val displayName: String) {
-    BASIC("Basic Shapes"),
-    ORGANIC("Organic & Nature"),
-    PLAYFUL("Playful & Expressive"),
-    COOKIE("Cookie Shapes"),
-    WHIMSICAL("Whimsical & Fun"),
-    SPECIAL("Special Shapes"),
-    PIXEL("Pixel Art")
 }
 
 /**
@@ -147,14 +72,6 @@ enum class ShapeTarget(
     val displayName: String,
     val description: String
 ) {
-    ALBUM_ART("Album Artwork", "Shape for album artwork on player screen"),
-    FAB("Floating Action Button", "Shape for FAB buttons"),
-    CARDS("Cards", "Shape for cards and containers"),
-    BUTTONS("Buttons", "Shape for buttons"),
-    CHIPS("Chips", "Shape for chips and tags"),
-    PLAYER_CONTROLS("Player Controls", "Shape for player control buttons"),
-    MINI_PLAYER("Mini Player", "Shape for mini player artwork"),
-    NAVIGATION_INDICATOR("Navigation Indicator", "Shape for nav bar indicator")
 }
 
 /**
@@ -235,62 +152,60 @@ fun getDefaultShape(target: ShapeTarget): Shape {
 object ExpressiveShapePresets {
     // Default preset - gentle expressive shapes suitable for all ages
     val Default = mapOf(
-        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.COOKIE_6,
+        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.SQUARE,
         ShapeTarget.FAB to ExpressiveMaterialShape.CIRCLE,
-        ShapeTarget.CARDS to ExpressiveMaterialShape.CLOVER_8_LEAF,
+        ShapeTarget.CARDS to ExpressiveMaterialShape.OVAL,
         ShapeTarget.BUTTONS to ExpressiveMaterialShape.OVAL,
         ShapeTarget.CHIPS to ExpressiveMaterialShape.PILL,
         ShapeTarget.PLAYER_CONTROLS to ExpressiveMaterialShape.CIRCLE,
-        ShapeTarget.MINI_PLAYER to ExpressiveMaterialShape.COOKIE_4,
+        ShapeTarget.MINI_PLAYER to ExpressiveMaterialShape.SQUARE,
         ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.CIRCLE
     )
     
     // Friendly preset - warm and approachable shapes
     val Friendly = mapOf(
-        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.CLOVER_8_LEAF,
-        ShapeTarget.FAB to ExpressiveMaterialShape.SOFT_BURST,
-        ShapeTarget.CARDS to ExpressiveMaterialShape.COOKIE_6,
-        ShapeTarget.BUTTONS to ExpressiveMaterialShape.CLOVER_8_LEAF,
-        ShapeTarget.CHIPS to ExpressiveMaterialShape.BUN,
+        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.OVAL,
+        ShapeTarget.FAB to ExpressiveMaterialShape.TRIANGLE,
+        ShapeTarget.CARDS to ExpressiveMaterialShape.SQUARE,
+        ShapeTarget.BUTTONS to ExpressiveMaterialShape.OVAL,
+        ShapeTarget.CHIPS to ExpressiveMaterialShape.PENTAGON,
         ShapeTarget.PLAYER_CONTROLS to ExpressiveMaterialShape.CIRCLE,
         ShapeTarget.MINI_PLAYER to ExpressiveMaterialShape.OVAL,
-        ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.HEART
+        ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.OVAL
     )
     
     // Modern preset - contemporary expressive design
     val Modern = mapOf(
-        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.SLANTED,
+        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.PENTAGON,
         ShapeTarget.FAB to ExpressiveMaterialShape.DIAMOND,
-        ShapeTarget.CARDS to ExpressiveMaterialShape.COOKIE_7,
+        ShapeTarget.CARDS to ExpressiveMaterialShape.SQUARE,
         ShapeTarget.BUTTONS to ExpressiveMaterialShape.PENTAGON,
         ShapeTarget.CHIPS to ExpressiveMaterialShape.DIAMOND,
         ShapeTarget.PLAYER_CONTROLS to ExpressiveMaterialShape.CIRCLE,
-        ShapeTarget.MINI_PLAYER to ExpressiveMaterialShape.SLANTED,
+        ShapeTarget.MINI_PLAYER to ExpressiveMaterialShape.PENTAGON,
         ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.DIAMOND
     )
     
-    // Playful preset - for fun, casual music apps
     val Playful = mapOf(
-        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.FLOWER,
-        ShapeTarget.FAB to ExpressiveMaterialShape.SOFT_BURST,
-        ShapeTarget.CARDS to ExpressiveMaterialShape.COOKIE_6,
-        ShapeTarget.BUTTONS to ExpressiveMaterialShape.CLOVER_8_LEAF,
-        ShapeTarget.CHIPS to ExpressiveMaterialShape.BUN,
-        ShapeTarget.PLAYER_CONTROLS to ExpressiveMaterialShape.SUNNY,
+        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.OVAL,
+        ShapeTarget.FAB to ExpressiveMaterialShape.TRIANGLE,
+        ShapeTarget.CARDS to ExpressiveMaterialShape.SQUARE,
+        ShapeTarget.BUTTONS to ExpressiveMaterialShape.OVAL,
+        ShapeTarget.CHIPS to ExpressiveMaterialShape.PENTAGON,
+        ShapeTarget.PLAYER_CONTROLS to ExpressiveMaterialShape.CIRCLE,
         ShapeTarget.MINI_PLAYER to ExpressiveMaterialShape.SQUARE,
-        ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.HEART
+        ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.OVAL
     )
     
-    // Organic preset - nature-inspired
     val Organic = mapOf(
-        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.CLOVER_4_LEAF,
-        ShapeTarget.FAB to ExpressiveMaterialShape.FLOWER,
-        ShapeTarget.CARDS to ExpressiveMaterialShape.CLOVER_8_LEAF,
+        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.OVAL,
+        ShapeTarget.FAB to ExpressiveMaterialShape.OVAL,
+        ShapeTarget.CARDS to ExpressiveMaterialShape.OVAL,
         ShapeTarget.BUTTONS to ExpressiveMaterialShape.OVAL,
         ShapeTarget.CHIPS to ExpressiveMaterialShape.PILL,
         ShapeTarget.PLAYER_CONTROLS to ExpressiveMaterialShape.CIRCLE,
-        ShapeTarget.MINI_PLAYER to ExpressiveMaterialShape.COOKIE_4,
-        ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.CLOVER_4_LEAF
+        ShapeTarget.MINI_PLAYER to ExpressiveMaterialShape.SQUARE,
+        ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.OVAL
     )
     
     // Geometric preset - clean and modern
@@ -305,16 +220,15 @@ object ExpressiveShapePresets {
         ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.DIAMOND
     )
     
-    // Retro/Pixel preset - nostalgic gaming feel
     val Retro = mapOf(
-        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.PIXEL_CIRCLE,
-        ShapeTarget.FAB to ExpressiveMaterialShape.PIXEL_CIRCLE,
+        ShapeTarget.ALBUM_ART to ExpressiveMaterialShape.PENTAGON,
+        ShapeTarget.FAB to ExpressiveMaterialShape.PENTAGON,
         ShapeTarget.CARDS to ExpressiveMaterialShape.SQUARE,
-        ShapeTarget.BUTTONS to ExpressiveMaterialShape.PIXEL_CIRCLE,
-        ShapeTarget.CHIPS to ExpressiveMaterialShape.PIXEL_TRIANGLE,
-        ShapeTarget.PLAYER_CONTROLS to ExpressiveMaterialShape.PIXEL_CIRCLE,
+        ShapeTarget.BUTTONS to ExpressiveMaterialShape.PENTAGON,
+        ShapeTarget.CHIPS to ExpressiveMaterialShape.PENTAGON,
+        ShapeTarget.PLAYER_CONTROLS to ExpressiveMaterialShape.PENTAGON,
         ShapeTarget.MINI_PLAYER to ExpressiveMaterialShape.SQUARE,
-        ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.PIXEL_CIRCLE
+        ShapeTarget.NAVIGATION_INDICATOR to ExpressiveMaterialShape.PENTAGON
     )
 }
 
@@ -322,12 +236,4 @@ object ExpressiveShapePresets {
  * Preset identifiers for saving/loading
  */
 enum class ShapePreset(val displayName: String, val description: String) {
-    DEFAULT("Default", "Gentle expressive shapes for all ages"),
-    FRIENDLY("Friendly", "Warm and approachable shapes"),
-    MODERN("Modern", "Contemporary expressive design"),
-    PLAYFUL("Playful", "Fun and expressive shapes"),
-    ORGANIC("Organic", "Nature-inspired shapes"),
-    GEOMETRIC("Geometric", "Clean and modern shapes"),
-    RETRO("Retro", "Pixelated nostalgic shapes"),
-    CUSTOM("Custom", "Your personalized shape selection")
 }
