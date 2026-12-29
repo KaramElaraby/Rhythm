@@ -2,7 +2,7 @@
 # Runs on the emulator inside the Perf measurement workflow.
 # Kept in a file because the emulator action runs each line of its `script` input
 # as a separate shell, so variables would not survive from one line to the next.
-set -euo pipefail
+set -eu
 
 APP_ID="chromahub.rhythm.app.debug"
 ACTIVITY="$APP_ID/chromahub.rhythm.app.activities.MainActivity"
@@ -10,8 +10,8 @@ ACTIVITY="$APP_ID/chromahub.rhythm.app.activities.MainActivity"
 echo "=== APKs produced ==="
 find app/build/outputs -name '*.apk' -print || true
 
-APK=$(find app/build/outputs -name '*perf*arm64-v8a.apk' -print | head -n 1)
-if [ -z "$APK" ]; then APK=$(find app/build/outputs -name '*perf*.apk' -print | head -n 1); fi
+APK=$(find app/build/outputs -name '*Perf*arm64-v8a.apk' -print | head -n 1)
+if [ -z "$APK" ]; then APK=$(find app/build/outputs -name '*Perf*.apk' -print | head -n 1); fi
 if [ -z "$APK" ]; then echo "no APK built"; exit 1; fi
 echo "APK: $APK"
 echo "SIZE_BYTES: $(stat -c%s "$APK")"
