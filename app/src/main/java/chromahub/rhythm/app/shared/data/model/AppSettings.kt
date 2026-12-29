@@ -256,6 +256,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_VOLUME_BOOST_ENABLED = "volume_boost_enabled"
         private const val KEY_VOLUME_BOOST_PERCENT = "volume_boost_percent"
         private const val KEY_GENRE_AUTOTAG_ENABLED = "genre_autotag_enabled"
+        private const val KEY_AUTO_FILL_REPORT = "auto_fill_last_report"
         private const val KEY_GENRE_TAG_JOURNAL = "genre_tag_journal"
         private const val KEY_VIRTUALIZER_ENABLED = "virtualizer_enabled"
         private const val KEY_VIRTUALIZER_STRENGTH = "virtualizer_strength"
@@ -3164,12 +3165,23 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     // ---- Genre auto-tagging -------------------------------------------------------------
 
     /** Off until the user turns it on in library settings. */
-    private val _autoFillEnabled = MutableStateFlow(prefs.getBoolean(KEY_GENRE_AUTOTAG_ENABLED, false))
+    private val _autoFillEnabled = MutableStateFlow(prefs.getBoolean(KEY_GENRE_AUTOTAG_ENABLED, true))
     val autoFillEnabled: StateFlow<Boolean> = _autoFillEnabled.asStateFlow()
 
     fun setAutoFillEnabled(enabled: Boolean) {
         prefs.edit { putBoolean(KEY_GENRE_AUTOTAG_ENABLED, enabled) }
         _autoFillEnabled.value = enabled
+    }
+
+    /** What the last auto-fill pass did, in words, so the settings row can show it. */
+    private val _autoFillReport = MutableStateFlow(prefs.getString(KEY_AUTO_FILL_REPORT, null))
+    val autoFillReport: StateFlow<String?> = _autoFillReport.asStateFlow()
+
+    fun setAutoFillReport(text: String?) {
+        prefs.edit {
+            if (text.isNullOrBlank()) remove(KEY_AUTO_FILL_REPORT) else putString(KEY_AUTO_FILL_REPORT, text)
+        }
+        _autoFillReport.value = text
     }
 
 

@@ -2018,6 +2018,13 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private fun startBackgroundTasksDeferred() {
         armLibrarySetupCompletionNotification()
 
+        // Fill in what is missing on its own, a few seconds after the UI is up, so a track added
+        // since the last scan does not sit there waiting for a manual scan.
+        viewModelScope.launch {
+            delay(4000)
+            startGenreAutoTagPass()
+        }
+
         // Note: The redundant full MediaStore sync on startup has been removed.
         // It used to call loadSongs(forceRefresh=true) 500ms after app launch,
         // causing severe UI lag and DB writes.
@@ -10507,6 +10514,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 _genreTagProgress.value = done to total
             }
             _genreTagProgress.value = null
+            val report = when {
+                result.written > 0 ->
+                    "Last pass: ${result.genres} genres, ${result.lyrics} lyrics, ${result.art} covers, ${result.skipped} skipped"
+                result.reason != null ->
+                    "Last pass did nothing: ${result.reason}"
+                else ->
+                    "Last pass found no matches (${result.skipped} tracks had nothing on LRCLib or MusicBrainz)"
+            }
+            appSettings.setAutoFillReport(report)
             if (result.written > 0) {
                 Log.d(TAG, "Auto-fill wrote ${result.genres} genres, ${result.lyrics} lyrics, ${result.art} artwork (${result.skipped} skipped, ${result.failed} failed)")
                 refreshLibrary(showMediaScanLoader = false)

@@ -203,6 +203,7 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
     val includeHiddenWhitelistedMedia by appSettings.includeHiddenWhitelistedMedia.collectAsState()
     val manualLibraryScanOnly by appSettings.manualLibraryScanOnly.collectAsState()
     val autoFillEnabled by musicViewModel.autoFillEnabled.collectAsState()
+    val autoFillReport by appSettings.autoFillReport.collectAsState()
     val genreTagJournalCount by musicViewModel.genreTagJournalCount.collectAsState()
     val genreTagProgress by musicViewModel.genreTagProgress.collectAsState()
     val minimumDuration by appSettings.minimumDuration.collectAsState()
@@ -393,12 +394,19 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
                             val (done, total) = genreTagProgress!!
                             "Filling $done of $total"
                         }
+                        autoFillReport != null -> autoFillReport!!
                         else -> "Genre, lyrics and cover art for tracks that have none"
                     },
                     toggleState = autoFillEnabled,
                     onToggleChange = { enabled ->
                         HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                        musicViewModel.setAutoFillEnabled(enabled)
+                        if (enabled && !appSettings.hasMusicTreeWriteGrant()) {
+                            // Without the folder write grant a pass can only do nothing, so ask for
+                            // the folder instead of flipping a switch that goes nowhere.
+                            folderPickerLauncher.launch(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE))
+                        } else {
+                            musicViewModel.setAutoFillEnabled(enabled)
+                        }
                     }
                 ),
                 SettingItem(

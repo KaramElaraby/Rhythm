@@ -62,7 +62,7 @@ class GenreAutoTagger(
         val alreadyWritten = journal.map { it.uri + "|" + it.kind }.toSet()
 
         val candidates = songs.asSequence()
-            .filter { tagWriter.supports(it.uri) }
+            .filter { tagWriter.supports(it.uri, it.path ?: it.title) }
             .filter { song ->
                 song.genre.isNullOrBlank() ||
                     !alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.LYRICS) ||
@@ -80,6 +80,7 @@ class GenreAutoTagger(
         var art = 0
         var skipped = 0
         var failed = 0
+        var lastReason: String? = null
         val treeUri = appSettings.musicTreeUri.value?.let { android.net.Uri.parse(it) }
 
         candidates.forEachIndexed { index, song ->
@@ -106,17 +107,20 @@ class GenreAutoTagger(
                             }
                             is SafGenreTagWriter.Result.Skipped -> skipped += 1
                             is SafGenreTagWriter.Result.Failed -> {
-                                onProgress(index + 1, candidates.size)
-                                return@withContext PassResult(
-                                    genres, lyrics, art, skipped, failed + 1, result.reason
-                                )
+                                failed += 1
+                                lastReason = result.reason
                             }
                         }
                     }
                 }
 
                 // Lyrics: timed ones go into a sidecar .lrc, plain ones into the tag.
-                if (!alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.LYRICS)) {
+                val lyricsPresent = if (alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.LYRICS)) {
+                    true
+                } else {
+                    tagWriter.hasLyrics(song.uri, song.path ?: song.title)
+                }
+                if (!lyricsPresent) {
                     val found = enrichmentClient.lookupLyrics(
                         artist = song.artist,
                         title = song.title,
@@ -154,17 +158,20 @@ class GenreAutoTagger(
                             }
                             is SafGenreTagWriter.Result.Skipped -> skipped += 1
                             is SafGenreTagWriter.Result.Failed -> {
-                                onProgress(index + 1, candidates.size)
-                                return@withContext PassResult(
-                                    genres, lyrics, art, skipped, failed + 1, result.reason
-                                )
+                                failed += 1
+                                lastReason = result.reason
                             }
                         }
                     }
                 }
 
                 // Art last: it is the write that rewrites the most of the file.
-                if (!alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.ART)) {
+                val artPresent = if (alreadyWritten.contains(song.uri.toString() + "|" + AutoFillKinds.ART)) {
+                    true
+                } else {
+                    tagWriter.hasArt(song.uri, song.path ?: song.title)
+                }
+                if (!artPresent) {
                     val bytes = enrichmentClient.lookupArt(
                         artist = song.artist,
                         title = song.title,
@@ -188,10 +195,8 @@ class GenreAutoTagger(
                             }
                             is SafGenreTagWriter.Result.Skipped -> skipped += 1
                             is SafGenreTagWriter.Result.Failed -> {
-                                onProgress(index + 1, candidates.size)
-                                return@withContext PassResult(
-                                    genres, lyrics, art, skipped, failed + 1, result.reason
-                                )
+                                failed += 1
+                                lastReason = result.reason
                             }
                         }
                     }
@@ -204,7 +209,7 @@ class GenreAutoTagger(
             }
             onProgress(index + 1, candidates.size)
         }
-        PassResult(genres, lyrics, art, skipped, failed)
+        PassResult(genres, lyrics, art, skipped, failed, lastReason)
     }
 
     /** Undoes the writes the app made, per kind, and clears those journal entries. */

@@ -30,6 +30,12 @@ class SafGenreTagWriter(private val context: Context) {
 
         /** Extensions jaudiotagger can rewrite safely. Anything else is left alone. */
         private val WRITABLE_EXTENSIONS = setOf("mp3", "flac", "m4a", "mp4", "ogg", "opus", "wav", "aiff")
+
+        /** The same formats, as the mime types MediaStore reports for them. */
+        private val WRITABLE_MIME_TYPES = setOf(
+            "audio/mpeg", "audio/mp3", "audio/flac", "audio/x-flac", "audio/mp4", "audio/m4a",
+            "audio/x-m4a", "audio/aac", "audio/ogg", "audio/opus", "audio/wav", "audio/x-wav", "audio/aiff"
+        )
     }
 
     sealed class Result {
@@ -38,10 +44,50 @@ class SafGenreTagWriter(private val context: Context) {
         data class Failed(val reason: String) : Result()
     }
 
-    fun supports(uri: Uri): Boolean {
-        val name = uri.lastPathSegment ?: return false
+    /**
+     * True when the file behind [uri] is a format this writer can rewrite.
+     *
+     * A MediaStore document uri ends in the track id (".../audio/media/1234"), so the extension has
+     * to come from the song's own path when one is known, and otherwise from the mime type the
+     * resolver reports. Checking the uri's last segment alone rejected every MediaStore track.
+     */
+    fun supports(uri: Uri, pathHint: String? = null): Boolean {
+        if (supportsName(pathHint)) return true
+        if (supportsName(uri.lastPathSegment)) return true
+        val mime = runCatching { context.contentResolver.getType(uri) }.getOrNull() ?: return false
+        return mime in WRITABLE_MIME_TYPES
+    }
+
+    fun supportsName(name: String?): Boolean {
+        if (name.isNullOrBlank()) return false
         val extension = name.substringAfterLast('.', "").lowercase()
         return extension in WRITABLE_EXTENSIONS
+    }
+
+    /** True when the file already carries lyrics, so the pass never replaces someone else's. */
+    fun hasLyrics(uri: Uri, pathHint: String? = null): Boolean = probe(uri, pathHint, "lyrics-probe") { audioFile ->
+        runCatching { audioFile.tag?.getFirst(FieldKey.LYRICS)?.isNotBlank() == true }.getOrDefault(false)
+    }
+
+    /** True when the file already carries cover art. */
+    fun hasArt(uri: Uri, pathHint: String? = null): Boolean = probe(uri, pathHint, "art-probe") { audioFile ->
+        runCatching { audioFile.tag?.getFirstArtwork() != null }.getOrDefault(false)
+    }
+
+    private fun probe(uri: Uri, pathHint: String?, prefix: String, check: (org.jaudiotagger.audio.AudioFile) -> Boolean): Boolean {
+        if (!supports(uri, pathHint)) return false
+        val tempFile = File(context.cacheDir, "$prefix-${System.currentTimeMillis()}.tmp")
+        return try {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                tempFile.outputStream().use { output -> input.copyTo(output) }
+            } ?: return false
+            check(AudioFileIO.read(tempFile))
+        } catch (error: Exception) {
+            Log.w(TAG, "Tag probe failed for $uri: ${error.message}")
+            false
+        } finally {
+            runCatching { tempFile.delete() }
+        }
     }
 
     /**
