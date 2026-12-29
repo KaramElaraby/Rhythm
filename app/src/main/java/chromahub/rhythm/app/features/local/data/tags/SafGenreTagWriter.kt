@@ -88,17 +88,33 @@ class SafGenreTagWriter(private val context: Context) {
 
     /** Opens the track for writing, with the same fallback as [openRead]. */
     private fun openWrite(uri: Uri, pathHint: String?): java.io.OutputStream? {
-        runCatching { context.contentResolver.openOutputStream(uri, "rwt") }.getOrNull()?.let { return it }
-        val documentUri = documentUriFor(pathHint) ?: return null
-        return runCatching { context.contentResolver.openOutputStream(documentUri, "wt") }.getOrNull()
+        // The tree grant first: writing to a media document the app does not own throws a
+        // SecurityException on Android 10+ unless the user consents through MediaStore.
+        documentUriFor(pathHint)?.let { documentUri ->
+            runCatching { context.contentResolver.openOutputStream(documentUri, "wt") }.getOrNull()
+                ?.let { return it }
+        }
+        return runCatching { context.contentResolver.openOutputStream(uri, "rwt") }.getOrNull()
+    }
+
+    /** True when the folder grant is still there and still allows writing. */
+    fun hasWritableTree(): Boolean = writableTreeUri() != null
+
+    private fun writableTreeUri(): Uri? {
+        val stored = runCatching {
+            chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(context).musicTreeUri.value
+        }.getOrNull() ?: return null
+        val uri = runCatching { Uri.parse(stored) }.getOrNull() ?: return null
+        val granted = runCatching {
+            context.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isWritePermission }
+        }.getOrDefault(false)
+        return if (granted) uri else null
     }
 
     /** The same file, as a document inside the folder grant. */
     private fun documentUriFor(pathHint: String?): Uri? {
         if (pathHint.isNullOrBlank()) return null
-        val treeUri = runCatching {
-            chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(context).musicTreeUri.value
-        }.getOrNull()?.let { Uri.parse(it) } ?: return null
+        val treeUri = writableTreeUri() ?: return null
         val treeDocumentId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull() ?: return null
         val volume = treeDocumentId.substringBefore(':', "primary")
         val marker = when {
@@ -189,7 +205,7 @@ class SafGenreTagWriter(private val context: Context) {
 
             openWrite(uri, pathHint)?.use { output ->
                 tempFile.inputStream().use { input -> input.copyTo(output) }
-            } ?: return Result.Failed("could not open the file for writing")
+            } ?: return Result.Failed("cannot write to this file - add its folder under Manage Folders")
 
             Result.Written(genre)
         } catch (error: Exception) {
@@ -228,7 +244,7 @@ class SafGenreTagWriter(private val context: Context) {
 
             openWrite(uri, pathHint)?.use { output ->
                 tempFile.inputStream().use { input -> input.copyTo(output) }
-            } ?: return Result.Failed("could not open the file for writing")
+            } ?: return Result.Failed("cannot write to this file - add its folder under Manage Folders")
 
             Result.Written("")
         } catch (error: Exception) {
@@ -267,7 +283,7 @@ class SafGenreTagWriter(private val context: Context) {
 
             openWrite(uri, pathHint)?.use { output ->
                 tempFile.inputStream().use { input -> input.copyTo(output) }
-            } ?: return Result.Failed("could not open the file for writing")
+            } ?: return Result.Failed("cannot write to this file - add its folder under Manage Folders")
 
             Result.Written("")
         } catch (error: Exception) {

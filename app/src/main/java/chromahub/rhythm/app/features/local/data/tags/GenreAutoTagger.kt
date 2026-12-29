@@ -64,8 +64,11 @@ class GenreAutoTagger(
         if (!appSettings.autoFillEnabled.value) {
             return@withContext PassResult(0, 0, 0, 0, 0, "disabled")
         }
-        if (!appSettings.hasMusicTreeWriteGrant()) {
-            return@withContext PassResult(0, 0, 0, 0, 0, "no folder write grant")
+        if (!tagWriter.hasWritableTree()) {
+            return@withContext PassResult(
+                0, 0, 0, 0, 0,
+                "the folder permission is missing - pick your music folder again in Media Scan"
+            )
         }
         if (!hasMusicReadAccess()) {
             return@withContext PassResult(0, 0, 0, 0, 0, "needs music access - allow it for MusiK in Android settings")
