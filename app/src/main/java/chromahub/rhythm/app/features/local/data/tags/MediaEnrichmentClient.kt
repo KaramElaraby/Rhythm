@@ -28,11 +28,13 @@ class MediaEnrichmentClient(context: Context) {
         private const val TAG = "MediaEnrichment"
         private const val USER_AGENT = "Rhythm/5.7.521 ( https://github.com/KaramElaraby/Rhythm )"
         private const val LRCLIB_ENDPOINT = "https://lrclib.net/api/get"
+        private const val LRCLIB_SEARCH_ENDPOINT = "https://lrclib.net/api/search"
         private const val CAA_ENDPOINT = "https://coverartarchive.org"
         private const val ITUNES_ENDPOINT = "https://itunes.apple.com/search"
         private const val TIMEOUT_MS = 10000
         private const val MIN_INTERVAL_MS = 1100L
         private const val MAX_ART_BYTES = 8 * 1024 * 1024
+        private const val DURATION_TOLERANCE_SECONDS = 5L
     }
 
     data class Lyrics(val text: String, val synced: Boolean)
@@ -71,24 +73,99 @@ class MediaEnrichmentClient(context: Context) {
         }
     }
 
-    /** Timed lyrics when LRCLib has them, plain text otherwise, null when it has neither. */
+    /**
+     * Timed lyrics when LRCLib has them, plain text otherwise, null when it has neither.
+     *
+     * This searches rather than fetching by exact identity. LRCLib's /api/get only answers when
+     * track, artist, album and duration all match the database exactly, so a file whose tags carry
+     * a featuring credit, a remaster note, or a duration a second off gets nothing at all. Search
+     * returns candidates; the best one is picked here and its duration is checked against ours.
+     */
     fun lookupLyrics(artist: String, title: String, album: String, durationSeconds: Long): Lyrics? {
         if (title.isBlank()) return null
-        val url = buildString {
-            append(LRCLIB_ENDPOINT)
-            append("?artist_name=").append(URLEncoder.encode(artist, "UTF-8"))
-            append("&track_name=").append(URLEncoder.encode(title, "UTF-8"))
-            if (album.isNotBlank()) append("&album_name=").append(URLEncoder.encode(album, "UTF-8"))
-            if (durationSeconds > 0) append("&duration=").append(durationSeconds)
+        val cleanTitle = cleanForLookup(title)
+        val cleanArtist = cleanForLookup(artist)
+        if (cleanTitle.isBlank()) return null
+
+        val attempts = listOf(
+            buildString {
+                append(LRCLIB_SEARCH_ENDPOINT)
+                append("?track_name=").append(URLEncoder.encode(cleanTitle, "UTF-8"))
+                if (cleanArtist.isNotBlank()) append("&artist_name=").append(URLEncoder.encode(cleanArtist, "UTF-8"))
+            },
+            "$LRCLIB_SEARCH_ENDPOINT?q=" + URLEncoder.encode("$cleanArtist $cleanTitle".trim(), "UTF-8")
+        )
+
+        for (url in attempts) {
+            val body = get(url) ?: continue
+            val best = runCatching { pickBestLyrics(String(body), cleanTitle, cleanArtist, durationSeconds) }.getOrNull()
+            if (best != null) return best
         }
-        val body = get(url) ?: return null
-        return runCatching {
-            val json = JSONObject(String(body))
-            val synced = json.optString("syncedLyrics").trim()
-            if (synced.isNotEmpty()) return Lyrics(synced, synced = true)
-            val plain = json.optString("plainLyrics").trim()
-            if (plain.isNotEmpty()) Lyrics(plain, synced = false) else null
-        }.getOrNull()
+        return null
+    }
+
+    private fun pickBestLyrics(
+        body: String,
+        cleanTitle: String,
+        cleanArtist: String,
+        durationSeconds: Long
+    ): Lyrics? {
+        val array = JSONArray(body)
+        var bestSynced: String? = null
+        var bestPlain: String? = null
+        var bestScore = -1
+        var bestSyncedScore = -1
+        var bestPlainScore = -1
+
+        for (index in 0 until array.length()) {
+            val item = array.optJSONObject(index) ?: continue
+            val candidateTitle = cleanForLookup(item.optString("trackName"))
+            val candidateArtist = cleanForLookup(item.optString("artistName"))
+            val candidateDuration = item.optLong("duration", 0L)
+
+            // A different song with the same name is worse than no lyrics at all.
+            if (candidateTitle != cleanTitle) continue
+            if (durationSeconds > 0 && candidateDuration > 0 &&
+                kotlin.math.abs(candidateDuration - durationSeconds) > DURATION_TOLERANCE_SECONDS
+            ) continue
+
+            var score = 10
+            if (cleanArtist.isNotBlank() && candidateArtist.contains(cleanArtist)) score += 5
+            if (durationSeconds > 0 && candidateDuration > 0) {
+                score += (DURATION_TOLERANCE_SECONDS - kotlin.math.abs(candidateDuration - durationSeconds)).toInt()
+            }
+
+            val synced = item.optString("syncedLyrics").trim()
+            if (synced.isNotEmpty() && score > bestSyncedScore) {
+                bestSyncedScore = score
+                bestSynced = synced
+            }
+            val plain = item.optString("plainLyrics").trim()
+            if (plain.isNotEmpty() && score > bestPlainScore) {
+                bestPlainScore = score
+                bestPlain = plain
+            }
+            if (score > bestScore) bestScore = score
+        }
+
+        if (bestScore < 0) return null
+        bestSynced?.let { return Lyrics(it, synced = true) }
+        bestPlain?.let { return Lyrics(it, synced = false) }
+        return null
+    }
+
+    /** Strips the noise that keeps a tag from matching a database: credits, remaster notes, punctuation. */
+    private fun cleanForLookup(value: String): String {
+        if (value.isBlank()) return ""
+        return value
+            .replace(Regex("\\([^)]*\\)"), " ")
+            .replace(Regex("\\[[^]]*]"), " ")
+            .replace(Regex("(?i)\\s[-\u2013]\\s.*$"), " ")
+            .replace(Regex("(?i)\\b(feat|ft|featuring|with)\\.?\\s+.*$"), " ")
+            .replace(Regex("[^\\p{L}\\p{N} ]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .lowercase()
     }
 
     /**
