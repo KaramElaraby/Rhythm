@@ -1266,7 +1266,7 @@ class AppSettings private constructor(context: Context) {
     val showScrollToTop: StateFlow<Boolean> = _showScrollToTop.asStateFlow()
     
     // App Mode Settings (Local vs Streaming)
-    private val _appMode = MutableStateFlow(prefs.getString(KEY_APP_MODE, "LOCAL") ?: "LOCAL")
+    private val _appMode = MutableStateFlow("LOCAL") // streaming removed: always local
     val appMode: StateFlow<String> = _appMode.asStateFlow()
     
     private val _streamingService = MutableStateFlow(prefs.getString(KEY_STREAMING_SERVICE, "SUBSONIC") ?: "SUBSONIC")
@@ -3200,8 +3200,9 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     
     // App Mode setter methods
     fun setAppMode(mode: String) {
-        prefs.edit { putString(KEY_APP_MODE, mode) }
-        _appMode.value = mode
+        // Streaming is removed from this build; the app is always in local mode.
+        prefs.edit { putString(KEY_APP_MODE, "LOCAL") }
+        _appMode.value = "LOCAL"
     }
     
     fun setStreamingService(service: String) {

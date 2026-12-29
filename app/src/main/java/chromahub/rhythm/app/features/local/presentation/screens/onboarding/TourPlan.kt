@@ -189,11 +189,7 @@ object TourPlanBuilder {
             }
         }
 
-        add(OnboardingStep.APP_MODE_CHOICE)
-        if (!signals.isLocal) {
-            add(OnboardingStep.STREAMING_SERVICE_CHOICE)
-            add(OnboardingStep.STREAMING_SETUP)
-        }
+        // Streaming is removed in this build: no app-mode or streaming steps in the tour.
         if (signals.isLocal && !signals.permissionsGranted) {
             add(OnboardingStep.PERMISSIONS)
         }
@@ -281,8 +277,6 @@ object TourPlanBuilder {
                     add(OnboardingStep.LIBRARY_SETUP, TourAct.FIT, StepVariant.FULL, "full tour")
                 }
                 add(OnboardingStep.WIDGETS, TourAct.OPTIONAL, StepVariant.FULL, "full tour")
-                add(OnboardingStep.INTEGRATIONS, TourAct.OPTIONAL, StepVariant.FULL, "full tour")
-                add(OnboardingStep.UPDATER, TourAct.OPTIONAL, StepVariant.FULL, "full tour")
                 if (signals.isLocal) {
                     add(
                         OnboardingStep.BACKUP_RESTORE,
