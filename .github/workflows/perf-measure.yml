@@ -81,4 +81,14 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash ci/.github/measure-on-emulator.sh
+          script: bash ci/.github/measure-on-emulator.sh 2>&1 | tee /tmp/perf.txt
+
+      - name: Publish the numbers
+        if: always()
+        run: |
+          {
+            echo "## ${{ matrix.label }} ($(git rev-parse --short HEAD))"
+            echo '```'
+            cat /tmp/perf.txt 2>/dev/null || echo "no measurement output"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
