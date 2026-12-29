@@ -406,9 +406,8 @@ fun SettingsScreen(
             SettingGroup(
                 title = context.getString(R.string.settings_section_storage_data),
                 items = buildList {
-                    // Listening Stats and Rhythm Guard are shared across LOCAL and STREAMING modes
+                    // Listening Stats is shared across modes
                     add(SettingItem(MaterialSymbolIcon("auto_graph"), context.getString(R.string.settings_rhythm_stats), context.getString(R.string.settings_rhythm_stats_desc), palette = SettingsPalettes.Purple, onClick = { onNavigateTo(SettingsRoutes.RHYTHM_STATS) }))
-                    add(SettingItem(RhythmIcons.Security, context.getString(R.string.settings_rhythm_guard), context.getString(R.string.settings_rhythm_guard_list_desc), palette = SettingsPalettes.Emerald, onClick = { onNavigateTo(SettingsRoutes.RHYTHM_GUARD) }))
                     // Cache and Backup are LOCAL-only
                     if (appMode == "LOCAL") {
                         add(SettingItem(RhythmIcons.Storage, context.getString(R.string.settings_cache_management_title), context.getString(R.string.settings_cache_management_desc), palette = SettingsPalettes.Yellow, onClick = { onNavigateTo(SettingsRoutes.CACHE_MANAGEMENT) }))
@@ -1059,7 +1058,6 @@ fun SettingsScreenWrapper(
                         SettingsRoutes.GESTURES -> GesturesSettingsScreen(onBackClick = handleBack)
                         SettingsRoutes.EXPRESSIVE_SHAPES -> ExpressiveShapesSettingsScreen(onBackClick = handleBack)
                         SettingsRoutes.LIBRARY_SETTINGS -> LibrarySettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.RHYTHM_GUARD -> RhythmGuardSettingsScreen(onBackClick = handleBack)
                         SettingsRoutes.BATTERY_SAVER -> PerformanceSettingsScreen(onBackClick = handleBack)
                         else -> PlaceholderSettingsScreen()
                     }
@@ -1226,7 +1224,6 @@ fun SettingsScreenWrapper(
                 SettingsRoutes.GESTURES -> GesturesSettingsScreen(onBackClick = handleBack)
                 SettingsRoutes.EXPRESSIVE_SHAPES -> ExpressiveShapesSettingsScreen(onBackClick = handleBack)
                 SettingsRoutes.LIBRARY_SETTINGS -> LibrarySettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.RHYTHM_GUARD -> RhythmGuardSettingsScreen(onBackClick = handleBack)
                 SettingsRoutes.BATTERY_SAVER -> PerformanceSettingsScreen(onBackClick = handleBack)
                 else -> SettingsScreen(
                     onBackClick = handleBack,

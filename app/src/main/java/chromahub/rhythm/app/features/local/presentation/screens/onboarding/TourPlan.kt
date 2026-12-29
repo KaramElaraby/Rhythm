@@ -197,8 +197,6 @@ object TourPlanBuilder {
             add(OnboardingStep.MEDIA_SCAN)
         }
         add(OnboardingStep.FULL_TOUR_PROMPT)
-        // Hearing safety is never optional.
-        add(OnboardingStep.RHYTHM_GUARD)
 
         when (path) {
             TourPath.EXPRESS -> Unit
@@ -293,8 +291,8 @@ object TourPlanBuilder {
         return steps
     }
 
-    /** First step after the path chooser: hearing safety is part of every path. */
-    fun firstStepAfterPrompt(): OnboardingStep = OnboardingStep.RHYTHM_GUARD
+    /** First step after the path chooser. */
+    fun firstStepAfterPrompt(): OnboardingStep = OnboardingStep.PERMISSIONS
 
     fun isInPlan(plan: List<TourStepSpec>, step: OnboardingStep): Boolean =
         plan.any { it.step == step }
