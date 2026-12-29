@@ -76,8 +76,12 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             set -e
-            APK=$(ls app/build/outputs/apk/github/perf/*.apk | head -n 1)
+            echo "=== APKs produced ==="
+            find app/build/outputs -name '*.apk' -print || true
+            APK=$(find app/build/outputs -name '*perf*.apk' -print | head -n 1)
+            if [ -z "$APK" ]; then APK=$(find app/build/outputs -name '*.apk' -print | head -n 1); fi
             echo "APK: $APK"
+            if [ -z "$APK" ]; then echo "no APK built"; exit 1; fi
             echo "SIZE_BYTES=$(stat -c%s "$APK")"
 
             adb install -r "$APK"
