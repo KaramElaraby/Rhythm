@@ -686,26 +686,25 @@ fun LyricsEditorBottomSheet(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     RhythmToggleButtonGroup(
+                        // No Online option: this build has no online lyrics lookup, so offering it
+                        // could only ever come back empty.
                         options = listOf(
                             RhythmToggleOption(text = stringResource(R.string.settings_default)),
-                            RhythmToggleOption(text = "Online"),
                             RhythmToggleOption(text = "Embedded"),
                             RhythmToggleOption(text = "LRC")
                         ),
                         selectedIndices = setOf(
                             when (currentPref) {
-                                "online" -> 1
-                                "embedded" -> 2
-                                "lrc" -> 3
+                                "embedded" -> 1
+                                "lrc" -> 2
                                 else -> 0
                             }
                         ),
                         onToggle = { index ->
                             HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
                             val newPref = when (index) {
-                                1 -> "online"
-                                2 -> "embedded"
-                                3 -> "lrc"
+                                1 -> "embedded"
+                                2 -> "lrc"
                                 else -> null
                             }
                             appSettings.setSongLyricsPreference(songId, newPref)

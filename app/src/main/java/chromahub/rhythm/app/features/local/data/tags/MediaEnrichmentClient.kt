@@ -34,13 +34,18 @@ class MediaEnrichmentClient(context: Context) {
         private const val TIMEOUT_MS = 10000
         private const val MIN_INTERVAL_MS = 1100L
         private const val MAX_ART_BYTES = 8 * 1024 * 1024
-        private const val DURATION_TOLERANCE_SECONDS = 5L
+        private const val DURATION_TOLERANCE_SECONDS = 10L
     }
 
     data class Lyrics(val text: String, val synced: Boolean)
 
     private val appContext = context.applicationContext
     private val lastRequestAt = AtomicLong(0L)
+
+    /** Last HTTP status seen, so a caller can tell a rate limit from a genuine miss. */
+    @Volatile
+    var lastStatus: Int = 0
+        private set
 
     private fun throttle() {
         val now = System.currentTimeMillis()
@@ -60,8 +65,18 @@ class MediaEnrichmentClient(context: Context) {
             instanceFollowRedirects = true
         }
         return try {
-            if (connection.responseCode !in 200..299) {
-                Log.d(TAG, "GET $url -> ${connection.responseCode}")
+            var code = connection.responseCode
+            if (code == 429 || code in 500..599) {
+                // Rate limited or a hiccup on their side is not the same as "no lyrics". Back off
+                // once and try again before calling it a miss.
+                Log.d(TAG, "GET $url -> $code, backing off")
+                Thread.sleep(3000)
+                lastStatus = code
+                return get(url, accept)
+            }
+            if (code !in 200..299) {
+                Log.d(TAG, "GET $url -> $code")
+                lastStatus = code
                 return null
             }
             connection.inputStream.use { it.readBytes() }
@@ -93,7 +108,10 @@ class MediaEnrichmentClient(context: Context) {
                 append("?track_name=").append(URLEncoder.encode(cleanTitle, "UTF-8"))
                 if (cleanArtist.isNotBlank()) append("&artist_name=").append(URLEncoder.encode(cleanArtist, "UTF-8"))
             },
-            "$LRCLIB_SEARCH_ENDPOINT?q=" + URLEncoder.encode("$cleanArtist $cleanTitle".trim(), "UTF-8")
+            "$LRCLIB_SEARCH_ENDPOINT?q=" + URLEncoder.encode("$cleanArtist $cleanTitle".trim(), "UTF-8"),
+            // Last resort: the tag exactly as the file carries it, in case cleaning removed the
+            // word the database keys on.
+            "$LRCLIB_SEARCH_ENDPOINT?q=" + URLEncoder.encode("$artist $title".trim(), "UTF-8")
         )
 
         for (url in attempts) {
