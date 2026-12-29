@@ -302,18 +302,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             parentScreen = context.getString(R.string.settings_player_customization),
             settingKey = "agsl_fluid_backdrop_enabled"
         ))
-                                if (chromahub.rhythm.app.infrastructure.network.presence.DiscordPresenceFactory.isSupported()) {
-            add(SearchableSettingItem(
-                id = "discord_rpc_enabled",
-                title = context.getString(R.string.search_index_discord_title),
-                description = context.getString(R.string.search_index_discord_desc),
-                keywords = listOf("discord", "rich presence", "rpc", "ipc", "status", "labs"),
-                icon = MaterialSymbolIcon("sensors"),
-                route = SettingsRoutes.LABS,
-                parentScreen = context.getString(R.string.settings_labs),
-                settingKey = "discord_rpc_enabled"
-            ))
-        }
         add(SearchableSettingItem(
             id = "main_thread_stall_watchdog",
             title = context.getString(R.string.search_index_hang_title),

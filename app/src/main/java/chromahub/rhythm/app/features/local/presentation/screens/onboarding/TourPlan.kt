@@ -243,12 +243,6 @@ object TourPlanBuilder {
                         reason = "widget already placed or requested"
                     )
                 }
-                if (updatesNeedAttention(signals)) {
-                    add(
-                                        TourAct.OPTIONAL,
-                        reason = "updates paused or non-default channel"
-                    )
-                }
                 if (backupNeedsAttention(answers, signals)) {
                     add(
                         OnboardingStep.BACKUP_RESTORE,
