@@ -47,14 +47,14 @@ private fun backdropPolygonsForStep(step: Int): List<RoundedPolygon> {
     val sets = listOf(
         listOf(MaterialShapes.Circle, MaterialShapes.Oval, MaterialShapes.Oval),
         listOf(MaterialShapes.Square, MaterialShapes.Oval, MaterialShapes.Oval),
-        listOf(MaterialShapes.Triangle, MaterialShapes.Oval, MaterialShapes.OvalDiamond),
+        listOf(MaterialShapes.Triangle, MaterialShapes.Oval, MaterialShapes.Oval),
         listOf(MaterialShapes.Oval, MaterialShapes.Circle, MaterialShapes.Oval),
         listOf(MaterialShapes.Square, MaterialShapes.Square, MaterialShapes.Oval),
         listOf(MaterialShapes.Oval, MaterialShapes.Triangle, MaterialShapes.Oval),
         listOf(MaterialShapes.Triangle, MaterialShapes.Oval, MaterialShapes.Circle),
         listOf(MaterialShapes.Square, MaterialShapes.Oval, MaterialShapes.Oval),
         listOf(MaterialShapes.Circle, MaterialShapes.Square, MaterialShapes.Triangle),
-        listOf(MaterialShapes.Oval, MaterialShapes.Oval, MaterialShapes.OvalDiamond),
+        listOf(MaterialShapes.Oval, MaterialShapes.Oval, MaterialShapes.Oval),
         listOf(MaterialShapes.Square, MaterialShapes.Triangle, MaterialShapes.Oval)
     )
     return sets[((step % sets.size) + sets.size) % sets.size]

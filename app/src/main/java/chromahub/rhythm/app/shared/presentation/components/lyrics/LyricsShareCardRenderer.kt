@@ -614,7 +614,7 @@ object LyricsShareCardRenderer {
         "COOKIE_12" -> MaterialShapes.Square
         "GHOSTISH" -> MaterialShapes.Pentagon
         "PUFFY" -> MaterialShapes.Oval
-        "PUFFY_DIAMOND" -> MaterialShapes.OvalDiamond
+        "PUFFY_DIAMOND" -> MaterialShapes.Oval
         "BUN" -> MaterialShapes.Pentagon
         "FAN" -> MaterialShapes.Pentagon
         "ARROW" -> MaterialShapes.Pentagon
