@@ -26,11 +26,31 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # One pinned signing key for every build, so each APK upgrades the last one.
+      - name: Configure signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MUSIK_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MUSIK_KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::signing secrets are missing: MUSIK_KEYSTORE_BASE64 and MUSIK_KEYSTORE_PASSWORD"
+            exit 1
+          fi
+          mkdir -p .config
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > .config/musik-release.keystore
+          {
+            echo "key_alias=musik"
+            echo "key_password=$KEYSTORE_PASSWORD"
+            echo "store_password=$KEYSTORE_PASSWORD"
+            echo "store_file=.config/musik-release.keystore"
+          } > .config/keystore.properties
+
       - name: Build debug APK (github flavor)
-        run: ./gradlew assembleGithubDebug --stacktrace
+        run: ./gradlew assembleGithubDebug --stacktrace -PversionCodeOverride=$((575211434 + GITHUB_RUN_NUMBER))
 
       - name: Build performance APK (github flavor, minified)
-        run: ./gradlew assembleGithubPerf --stacktrace
+        run: ./gradlew assembleGithubPerf --stacktrace -PversionCodeOverride=$((575211434 + GITHUB_RUN_NUMBER))
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7

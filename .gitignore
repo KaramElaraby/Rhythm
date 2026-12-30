@@ -21,3 +21,6 @@ private.properties.base64
 /app/release
 /.config
 .kotlin/
+
+# signing key lives only in CI secrets
+.config/
