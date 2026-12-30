@@ -60,8 +60,8 @@ class NowPlayingCard(
         private const val ART_WIDTH = 560
         private const val ART_HEIGHT = 180
         private const val TICK_MS = 5000L
-        private const val DEFAULT_ACCENT = 0xFF6750A4.toInt()
-        private const val DARK_ON_ACCENT = 0xFF1B1B1F.toInt()
+        private val DEFAULT_ACCENT = 0xFF6750A4.toInt()
+        private val DARK_ON_ACCENT = 0xFF1B1B1F.toInt()
     }
 
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
