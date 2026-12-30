@@ -1356,7 +1356,8 @@ class AppSettings private constructor(context: Context) {
     val sleepTimerAction: StateFlow<String> = _sleepTimerAction.asStateFlow()
     
     // Queue & Playback Behavior Settings
-    private val _shuffleUsesExoplayer = MutableStateFlow(prefs.getBoolean(KEY_SHUFFLE_USES_EXOPLAYER, false))
+    // Default on so the media session reports shuffle to the system media card.
+    private val _shuffleUsesExoplayer = MutableStateFlow(prefs.getBoolean(KEY_SHUFFLE_USES_EXOPLAYER, true))
     val shuffleUsesExoplayer: StateFlow<Boolean> = _shuffleUsesExoplayer.asStateFlow()
     
     private val _autoAddToQueue = MutableStateFlow(prefs.getBoolean(KEY_AUTO_ADD_TO_QUEUE, true))
