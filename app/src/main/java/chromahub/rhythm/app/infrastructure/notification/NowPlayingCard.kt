@@ -243,7 +243,7 @@ class NowPlayingCard(
         var x = startX
         var first = true
         while (x < endX) {
-            val y = midY + amplitude * kotlin.math.sin(2.0 * Math.PI * ((x - startX) / wavelength))
+            val y = (midY + amplitude * kotlin.math.sin(2.0 * Math.PI * ((x - startX) / wavelength))).toFloat()
             if (first) {
                 path.moveTo(x, y)
                 first = false
@@ -252,7 +252,10 @@ class NowPlayingCard(
             }
             x += 2f
         }
-        path.lineTo(endX, midY + amplitude * kotlin.math.sin(2.0 * Math.PI * ((endX - startX) / wavelength)))
+        path.lineTo(
+            endX,
+            (midY + amplitude * kotlin.math.sin(2.0 * Math.PI * ((endX - startX) / wavelength))).toFloat()
+        )
         canvas.drawPath(path, paint)
     }
 
