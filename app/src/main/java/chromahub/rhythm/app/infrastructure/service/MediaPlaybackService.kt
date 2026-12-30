@@ -99,6 +99,9 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     private lateinit var preloadController: PreloadController
 
     private var controller: MediaController? = null
+
+    // Large custom "now playing" card posted next to the media3 media notification.
+    private var nowPlayingCard: chromahub.rhythm.app.infrastructure.notification.NowPlayingCard? = null
     
     // Service-scoped coroutine scope for background operations
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -526,6 +529,22 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
 
         // Create notification channel first (required for Android 8.0+)
         createNotificationChannel()
+
+        // The large custom card that sits next to the system media player.
+        nowPlayingCard = chromahub.rhythm.app.infrastructure.notification.NowPlayingCard(
+            context = applicationContext,
+            playerProvider = { if (::player.isInitialized) player else null },
+            openAppIntent = packageManager.getLaunchIntentForPackage(packageName)?.let { launch ->
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+                PendingIntent.getActivity(
+                    this,
+                    21,
+                    launch,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            },
+            scope = serviceScope
+        ).also { it.createChannel() }
 
         // Initialize settings manager (fast operation)
         appSettings = AppSettings.getInstance(applicationContext)
@@ -1900,6 +1919,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         updateLayoutJob = serviceScope.launch {
             kotlinx.coroutines.delay(delayMs)
             updateCustomLayoutSmart()
+            nowPlayingCard?.refresh()
         }
     }
     
@@ -2260,6 +2280,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 if (::player.isInitialized) {
                     player.shuffleModeEnabled = !player.shuffleModeEnabled
                     updateWidgetFromMediaItem(player.currentMediaItem)
+                    nowPlayingCard?.refresh()
                 }
             }
             ACTION_TOGGLE_REPEAT -> {
@@ -2273,6 +2294,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                     }
                     player.repeatMode = nextRepeatMode
                     updateWidgetFromMediaItem(player.currentMediaItem)
+                    nowPlayingCard?.refresh()
                 }
             }
             ACTION_MUTE -> {
@@ -2669,6 +2691,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         stopPlaybackMonitorLoop()
         idleShutdownJob?.cancel()
         (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.cancel(NOTIFICATION_ID)
+        nowPlayingCard?.stop()
+        nowPlayingCard = null
         updateLayoutJob?.cancel()
         sleepTimerJob?.cancel()
         audioEffectsInitJob?.cancel()
@@ -3156,6 +3180,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         Log.d(TAG, "Is playing changed: $isPlaying")
         // Update widget when play/pause state changes
         updateWidgetFromMediaItem(player.currentMediaItem)
+        nowPlayingCard?.refresh()
     }
 
     override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) {
