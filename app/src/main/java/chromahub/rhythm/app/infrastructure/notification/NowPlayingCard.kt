@@ -60,6 +60,11 @@ class NowPlayingCard(
         private const val ART_WIDTH = 560
         private const val ART_HEIGHT = 180
         private const val TICK_MS = 5000L
+        private const val SLIDER_HEIGHT_DP = 20f
+        private const val WAVE_AMPLITUDE_DP = 4f
+        private const val WAVE_WAVELENGTH_DP = 40f
+        private const val STROKE_WIDTH_DP = 5f
+        private const val THUMB_RADIUS_DP = 8f
         private val DEFAULT_ACCENT = 0xFF6750A4.toInt()
         private val DARK_ON_ACCENT = 0xFF1B1B1F.toInt()
     }
@@ -156,7 +161,6 @@ class NowPlayingCard(
         val card = RemoteViews(context.packageName, R.layout.notification_now_playing_card)
         card.setOnClickPendingIntent(R.id.np_play, serviceAction(MediaPlaybackService.ACTION_PLAY_PAUSE, 11))
         card.setOnClickPendingIntent(R.id.np_prev, serviceAction(MediaPlaybackService.ACTION_SKIP_PREVIOUS, 12))
-        card.setOnClickPendingIntent(R.id.np_next, serviceAction(MediaPlaybackService.ACTION_SKIP_NEXT, 13))
         card.setOnClickPendingIntent(R.id.np_shuffle, serviceAction(MediaPlaybackService.ACTION_TOGGLE_SHUFFLE, 14))
         card.setOnClickPendingIntent(R.id.np_repeat, serviceAction(MediaPlaybackService.ACTION_TOGGLE_REPEAT, 15))
         openAppIntent?.let { card.setOnClickPendingIntent(R.id.np_art, it) }
@@ -178,13 +182,88 @@ class NowPlayingCard(
 
     private fun patchProgress(card: RemoteViews, player: Player) {
         val duration = player.duration
-        if (duration > 0 && duration != C.TIME_UNSET) {
-            val max = duration.toInt().coerceAtLeast(1)
-            val position = player.currentPosition.coerceIn(0L, duration).toInt()
-            card.setProgressBar(R.id.np_progress, max, position, false)
+        val progress = if (duration > 0 && duration != C.TIME_UNSET) {
+            (player.currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
         } else {
-            card.setProgressBar(R.id.np_progress, 1, 0, false)
+            0f
         }
+        card.setImageViewBitmap(R.id.np_progress, sliderBitmap(progress, player.isPlaying))
+    }
+
+    /**
+     * The seek bar, drawn to match the in-app WaveSlider: 40dp wavelength, 4dp amplitude
+     * while playing (flat when paused), 5dp round-capped stroke, 16dp thumb. RemoteViews
+     * cannot animate, so this is one frame of that wave per notification update.
+     */
+    private fun sliderBitmap(progress: Float, playing: Boolean): Bitmap {
+        val density = context.resources.displayMetrics.density
+        val width = sliderWidthPx()
+        val height = (SLIDER_HEIGHT_DP * density).toInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val midY = height / 2f
+        val amplitude = if (playing) WAVE_AMPLITUDE_DP * density else 0f
+        val wavelength = WAVE_WAVELENGTH_DP * density
+        val thumbRadius = THUMB_RADIUS_DP * density
+        val startX = thumbRadius
+        val endX = (width - thumbRadius).coerceAtLeast(startX + 1f)
+        val thumbX = startX + (endX - startX) * progress
+        val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = STROKE_WIDTH_DP * density
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            color = 0x4DFFFFFF
+        }
+        val active = Paint(track).apply { color = 0xFFFFFFFF }
+        drawWave(canvas, startX, endX, midY, amplitude, wavelength, track)
+        canvas.save()
+        canvas.clipRect(0f, 0f, thumbX, height.toFloat())
+        drawWave(canvas, startX, endX, midY, amplitude, wavelength, active)
+        canvas.restore()
+        canvas.drawCircle(
+            thumbX,
+            midY,
+            thumbRadius,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF }
+        )
+        return bitmap
+    }
+
+    private fun drawWave(
+        canvas: Canvas,
+        startX: Float,
+        endX: Float,
+        midY: Float,
+        amplitude: Float,
+        wavelength: Float,
+        paint: Paint,
+    ) {
+        val path = Path()
+        var x = startX
+        var first = true
+        while (x < endX) {
+            val y = midY + amplitude * kotlin.math.sin(2.0 * Math.PI * ((x - startX) / wavelength))
+            if (first) {
+                path.moveTo(x, y)
+                first = false
+            } else {
+                path.lineTo(x, y)
+            }
+            x += 2f
+        }
+        path.lineTo(endX, midY + amplitude * kotlin.math.sin(2.0 * Math.PI * ((endX - startX) / wavelength)))
+        canvas.drawPath(path, paint)
+    }
+
+    /** Width of the seek bar once the card has laid it out, worked out from the screen width. */
+    private fun sliderWidthPx(): Int {
+        val density = context.resources.displayMetrics.density
+        val screen = context.resources.displayMetrics.widthPixels
+        val card = screen - 2f * 16f * density
+        val content = card - 2f * 14f * density
+        val used = (20f + 10f + 10f + 20f + 12f + 20f) * density
+        return (content - used).toInt().coerceAtLeast(1)
     }
 
     private fun patchModes(card: RemoteViews, player: Player) {

@@ -34,25 +34,6 @@
                 android:layout_height="16dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_notification" />
-
-            <TextView
-                android:id="@+id/np_spacer"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:id="@+id/np_chip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/np_chip"
-                android:paddingStart="10dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="3dp"
-                android:text="@string/np_chip_this_phone"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -111,24 +92,14 @@
                 android:src="@drawable/ic_skip_previous" />
 
             <ImageView
-                android:id="@+id/np_next"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginStart="12dp"
-                android:contentDescription="@string/np_next"
-                android:src="@drawable/ic_skip_next" />
-
-            <ProgressBar
                 android:id="@+id/np_progress"
-                style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="0dp"
-                android:layout_height="3dp"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
                 android:layout_weight="1"
-                android:max="1000"
-                android:progress="0"
-                android:progressDrawable="@drawable/np_progress" />
+                android:contentDescription="@null"
+                android:scaleType="fitXY" />
 
             <ImageView
                 android:id="@+id/np_shuffle"

@@ -3523,10 +3523,8 @@
     <string name="search_index_rhythm_themes_effects_desc">Toggle ambient animations and reactive visual effects</string>
     <string name="np_channel_name">MusiK Now Playing Card</string>
     <string name="np_channel_description">Large artwork card with title and playback controls for the current song</string>
-    <string name="np_chip_this_phone">This phone</string>
     <string name="np_play_pause">Play or pause</string>
     <string name="np_previous">Previous track</string>
-    <string name="np_next">Next track</string>
     <string name="np_shuffle">Shuffle</string>
     <string name="np_repeat">Repeat</string>
     <string name="np_unknown_title">Unknown title</string>
